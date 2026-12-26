@@ -7,8 +7,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 @font-face{font-family:Fredoka;src:url(fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
-:root{color-scheme:light dark;--wall:#ffb5c5;--line:#ffcbd6;--ink:#3b0f2e;--panel:#fff6f8;--soft:#ffdbe3;--water:#22b8c7;--tub:#ffffff;--box:#fff;--sun:#ffd23f;--dark:#3b0f2e}
-@media(prefers-color-scheme:dark){:root{--wall:#4b1d42;--line:#5c2a52;--ink:#ffeaf1;--panel:#34122d;--soft:#5a2850;--water:#12707f;--tub:#d9c9d8;--sun:#ffd23f;--dark:#3b0f2e;--box:#24091f}}
+:root{color-scheme:light dark;--wall:#ffb5c5;--line:#ffcbd6;--ink:#3b0f2e;--panel:#fff6f8;--soft:#ffdbe3;--water:#22b8c7;--tub:#ffffff;--box:#fff;--film:rgba(255,255,255,.5);--sun:#ffd23f;--dark:#3b0f2e}
+@media(prefers-color-scheme:dark){:root{--wall:#4b1d42;--line:#5c2a52;--ink:#ffeaf1;--panel:#34122d;--soft:#5a2850;--water:#12707f;--tub:#d9c9d8;--sun:#ffd23f;--dark:#3b0f2e;--box:#24091f;--film:rgba(255,255,255,.7)}}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;overscroll-behavior:none}
 body{margin:0;background:var(--wall);color:var(--ink);font:500 17px/1.45 Fredoka,"Trebuchet MS",sans-serif;display:flex;flex-direction:column;overflow:hidden}
@@ -38,17 +38,22 @@ header h1{font-size:clamp(24px,6vw,34px);line-height:1.05;margin-right:auto}
 #duck{position:absolute;right:9%;bottom:19%;width:92px;height:84px;padding:0;background:none;animation:bob 4s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(7px) rotate(-4deg)}}
 .bub{position:absolute;left:0;top:0;padding:0;border-radius:50%;touch-action:none;cursor:grab;background:none;min-height:0;will-change:transform}
-.bub i{position:absolute;inset:0;border-radius:50%;font-style:normal;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.12;color:var(--dark);font-weight:600;border:3px solid #fff;background:radial-gradient(circle at 32% 24%,#fff 0 9%,transparent 10%),radial-gradient(circle at 50% 45%,var(--c,#f3fcff) 55%,#bdeaf5);box-shadow:0 5px 0 #3b0f2e26;transition:box-shadow .2s}
+.bub i{position:absolute;inset:0;border-radius:50%;font-style:normal;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.12;color:var(--dark);font-weight:600;border:1.5px solid rgba(255,255,255,.9);background:radial-gradient(circle,var(--c,var(--film)) 55%,rgba(255,255,255,.18) 100%);box-shadow:inset 0 0 16px rgba(255,255,255,.75),inset -7px -9px 18px rgba(150,110,220,.2),0 9px 16px rgba(59,15,46,.13);transition:box-shadow .2s}
+/* two light reflections: a window high on the left, its echo low on the right */
+.bub i::before,.bub i::after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.bub i::before{left:13%;top:9%;width:32%;height:17%;transform:rotate(-36deg);background:radial-gradient(ellipse at 50% 35%,rgba(255,255,255,.98),rgba(255,255,255,.35) 60%,transparent 72%)}
+.bub i::after{right:15%;bottom:10%;width:20%;height:8%;transform:rotate(-38deg);background:radial-gradient(ellipse,rgba(255,255,255,.85),transparent 70%)}
 .bub span{max-width:88%}
 .bub.sel i,.bub.over i{box-shadow:0 0 0 5px var(--ink)}
 .bub.glow i{box-shadow:0 0 0 7px var(--sun),0 0 24px 10px var(--sun);animation:pulse .9s ease-in-out infinite alternate}
 @keyframes pulse{to{transform:scale(1.07)}}
 .bub.in i{animation:grow .35s ease-out}@keyframes grow{from{transform:scale(.3)}}
+.bub.in .hit{animation:grow .35s ease-out}.bub.join .hit{animation:join .6s ease-out}.bub.shy .hit{animation:shy .45s}
 .bub.join i{animation:join .6s ease-out}@keyframes join{18%{transform:scale(1.3,.76)}40%{transform:scale(.84,1.2)}62%{transform:scale(1.1,.92)}82%{transform:scale(.97,1.03)}}
-.ring{position:absolute;border:8px solid #fff;border-radius:50%;pointer-events:none;animation:ring .5s ease-out forwards}@keyframes ring{to{transform:scale(1.9);opacity:0;border-width:1px}}
+.ring{position:absolute;border:5px solid rgba(255,255,255,.85);border-radius:50%;pointer-events:none;animation:ring .5s ease-out forwards}@keyframes ring{to{transform:scale(1.9);opacity:0;border-width:1px}}
 .bub.shy i{animation:shy .45s}@keyframes shy{30%{transform:translateX(-7px)}65%{transform:translateX(6px)}}
-.hit{position:absolute;inset:0;border-radius:50%;cursor:inherit;-webkit-tap-highlight-color:transparent}.bub.pop i{animation:pop .4s ease-out forwards}@keyframes pop{60%{opacity:1}to{transform:scale(1.5);opacity:0}}
-.drop{position:absolute;width:14px;height:14px;border-radius:50%;background:#fff;pointer-events:none;transition:transform .7s ease-out,opacity .7s}
+.hit{position:absolute;inset:0;border-radius:50%;opacity:.8;background:conic-gradient(#ff9ed2,#ffe08a,#9cf0cf,#86d5ff,#bfa2ff,#ff9ed2,#a5f2e4,#8fc4ff,#e2a5ff,#ff9ed2);-webkit-mask:radial-gradient(circle closest-side,transparent 74%,#000 97%);mask:radial-gradient(circle closest-side,transparent 74%,#000 97%);animation:sheen 16s linear infinite;cursor:inherit;-webkit-tap-highlight-color:transparent}.bub.pop i{animation:pop .16s ease-out forwards}.bub.pop .hit{animation:film .24s ease-out forwards}@keyframes pop{35%{transform:scale(1.05);opacity:1}to{transform:scale(1.1);opacity:0}}@keyframes film{30%{transform:scale(1.04);opacity:1}to{transform:scale(1.22);opacity:0}}@keyframes sheen{to{transform:rotate(1turn)}}
+.drop{position:absolute;left:0;top:0;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 35% 30%,#fff,rgba(200,235,255,.85) 60%,rgba(170,140,230,.6))}
 #say{position:absolute;left:50%;top:14px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);padding:12px 22px;border-radius:20px;background:var(--dark);color:#fff;text-align:center;pointer-events:none;opacity:0;transition:opacity .25s;z-index:900}
 #say.on{opacity:1}#say b{display:block;font-size:22px;font-weight:600;color:var(--sun)}
 #end{position:absolute;inset:0;margin:auto;width:min(340px,calc(100% - 32px));height:max-content;padding:26px;border-radius:28px;background:var(--panel);text-align:center;display:grid;gap:12px;z-index:901}
@@ -70,6 +75,8 @@ dialog::backdrop{background:#3b0f2e80}
 dialog button{background:var(--soft)}dialog button.main{background:var(--sun)}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.tip{margin-top:26px;padding:18px;border-radius:20px;background:var(--soft);text-align:center;display:grid;gap:12px;justify-items:center}.tip a{padding:11px 22px;border-radius:22px;background:var(--sun);color:var(--dark);font-weight:600;text-decoration:none}
+.by{margin:26px 0 8px;text-align:center}.by img{max-width:78%;height:auto}.l-dark{display:none}@media(prefers-color-scheme:dark){.l-dark{display:inline}.l-light{display:none}}
 .pack{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:2px solid var(--soft)}
 .pack label{flex:1;display:flex;gap:12px;align-items:center;cursor:pointer}.pack small,.note{font-size:15px;opacity:.85}.pack small{display:block}
 input[type=checkbox]{width:28px;height:28px;flex:none;accent-color:#d6336c}
@@ -94,7 +101,8 @@ select{width:100%;min-height:46px;padding:8px 12px;font:inherit;color:inherit;bo
 <h3 style="margin-top:22px">Class link</h3><p class="note" id="c-msg"></p><p class="note" id="c-link"></p><button id="b-link" style="margin-top:8px">Copy class link</button>
 <h3 style="margin-top:22px">Topics file</h3><div class="row" style="margin-top:8px"><button id="b-out">Save topics to a file</button><button id="b-in">Load topics from a file</button><input type="file" id="file" accept=".txt,text/plain" hidden></div>
 <p class="note" id="f-msg" role="status" style="margin-top:8px"></p><div class="row" id="f-ask" hidden><button class="main" id="b-rep">Use the ones in the file</button><button id="b-mine">Keep mine</button></div>
-<p class="note" id="where" style="margin-top:14px"></p></div>
+<p class="note" id="where" style="margin-top:14px"></p>
+<div class="tip"><p>Bubble Bath is free to use. If it helps, you can say thanks with a small tip.</p><a href="https://buymeacoffee.com/ojmaestro" target="_blank" rel="noopener">Buy me a coffee</a></div><div class="by"><img class="l-light" src="oj-maestro-logo-light.png" alt="OJ Maestro" width="280"><img class="l-dark" src="oj-maestro-logo-dark.png" alt="OJ Maestro" width="280"></div></div>
 <div id="v-edit" hidden><div class="top"><h2 id="h-e">New topic</h2><button id="b-cancel">Back</button></div>
 <div class="f"><label for="e-name">Topic name</label><input type="text" id="e-name" maxlength="40" autocomplete="off"></div>
 <div class="f"><label for="e-text">Word lists, one group on each line</label><textarea id="e-text" placeholder="Farm animals: cow, pig, sheep, hen&#10;Sea animals: crab, whale, seal"></textarea>
@@ -107,11 +115,11 @@ select{width:100%;min-height:46px;padding:8px 12px;font:inherit;color:inherit;bo
 <dialog id="d-pin" aria-labelledby="h-p"><form id="pin-f"><div class="top"><h2 id="h-p">Topics are locked</h2><button type="button" data-close>Close</button></div>
 <div class="f"><label for="pin" id="pin-l">PIN</label><input type="password" id="pin" inputmode="numeric" autocomplete="off" maxlength="8"></div><button class="main" id="b-pin">OK</button><p class="note" id="pin-m" role="status" style="margin-top:10px"></p></form></dialog>
 <dialog id="d-set" aria-labelledby="h-s"><div class="top"><h2 id="h-s">Settings</h2><button data-close>Close</button></div>
-<h3>How much help?</h3><div class="help" id="help"></div><div id="togs"></div><div id="slides"></div>
+<h3>How much help?</h3><div class="help" id="help"></div><h3>Music</h3><div class="help" id="mus"></div><div id="togs"></div><div id="slides"></div>
 <div id="lockbox" class="f"><h3>Topic lock</h3><p class="note" id="lock-m"></p><button id="b-lock"></button></div>
 <button id="b-test">Test the pop and buzz</button><p class="note" id="t-msg" role="status" style="margin:8px 0 14px"></p>
-<p class="note">These are remembered on this device. Number changes start with the next bath. Version 8.</p>
-<button class="main" id="b-fresh" style="margin-top:14px">Start a new bath</button></dialog>
+<p class="note">These are remembered on this device. Number changes start with the next bath. Version 9.</p>
+<button class="main" id="b-fresh" style="margin-top:14px">Start a new bath</button><div class="by"><img class="l-light" src="oj-maestro-logo-light.png" alt="OJ Maestro" width="280"><img class="l-dark" src="oj-maestro-logo-dark.png" alt="OJ Maestro" width="280"></div></dialog>
 <script>
 {
 const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
@@ -195,15 +203,16 @@ async function connect(){
 // ---------- settings ----------
 const LEVELS={Lots:{names:true,colour:true,auto:true},Some:{names:true,colour:false,auto:false},Solo:{names:false,colour:false,auto:false}};
 const TOGS=[['names','Show the group names'],['colour','Matching bubbles share a colour'],['auto','Glow a pair after a little while'],['hint','Show the Hint button'],['speak','Read words out loud'],['sound','Pops and plops'],['buzz','Buzz on joins and pops, if this device can'],['drift','Bubbles drift about']];
-const SLIDES=[['groups','Groups in each bath',2,8,1],['max','Bubbles on screen at once',4,18,1],['cap','Most words in one group',2,12,1],['pitch','Sound pitch',.5,2,.1]];
-const S={...LEVELS.Some,hint:true,speak:false,sound:true,buzz:true,drift:true,groups:4,max:10,cap:7,pitch:1,on:[],off:['animals','shapes','numbers','measuring','solids-liquids-and-gases','human-body','our-world','types-of-word','musical-instruments'],...load('set',{})};
+const SLIDES=[['groups','Groups in each bath',2,8,1],['max','Bubbles on screen at once',4,18,1],['cap','Most words in one group',2,12,1],['pitch','Sound pitch',.5,2,.1],['mvol','Music volume',1,10,1]];
+const S={...LEVELS.Some,hint:true,speak:false,sound:true,buzz:true,drift:true,groups:4,max:10,cap:7,pitch:1,music:'off',mvol:5,on:[],off:['animals','shapes','numbers','measuring','solids-liquids-and-gases','human-body','our-world','types-of-word','musical-instruments'],...load('set',{})};
 const saveS=()=>keep('set',S);
 // Before version 8, unticked topics were listed in off and everything else counted as ticked.
 if(S.v!==8){for(const x of['animals','shapes','numbers','measuring','solids-liquids-and-gases','human-body','our-world','types-of-word','musical-instruments'])if(!S.off.includes(x)&&!S.on.includes(x))S.on.push(x);S.v=8;saveS()}
 function drawSet(){
   $('help').replaceChildren(...Object.keys(LEVELS).map(n=>{const b=el('button','',n==='Solo'?'On my own':n==='Lots'?'Lots':'A bit');b.setAttribute('aria-pressed',Object.entries(LEVELS[n]).every(([k,v])=>S[k]===v));b.onclick=()=>{Object.assign(S,LEVELS[n]);saveS();drawSet();apply()};return b}));
+  $('mus').replaceChildren(...[['off','Off'],['calm','Calm'],['bouncy','Bouncy']].map(([k,n])=>{const b=el('button','',n);b.setAttribute('aria-pressed',S.music===k);b.onclick=()=>{S.music=k;saveS();drawSet();wake();music()};return b}));
   $('togs').replaceChildren(...TOGS.map(([k,t])=>{const l=el('label','tog'),c=el('input');c.type='checkbox';c.setAttribute('switch','');c.id='s-'+k;c.checked=S[k];c.onchange=()=>{S[k]=c.checked;saveS();drawSet();$('s-'+k).focus();apply();if(k==='speak'&&S.speak)speak('Hello')};l.append(c,t);return l}));
-  $('slides').replaceChildren(...SLIDES.map(([k,t,a,b,st])=>{const f=el('div','f'),l=el('label'),i=el('input');const nm=()=>l.textContent=k==='pitch'?t+': '+(S[k]<.9?'low':S[k]>1.1?'high':'middle'):t+': '+S[k];i.type='range';i.id=l.htmlFor='s-'+k;i.min=a;i.max=b;i.step=st;i.value=S[k];nm();i.oninput=()=>{S[k]=+i.value;saveS();nm()};if(k==='pitch')i.onchange=()=>snd.pop();f.append(l,i);return f}));
+  $('slides').replaceChildren(...SLIDES.map(([k,t,a,b,st])=>{const f=el('div','f'),l=el('label'),i=el('input');const nm=()=>l.textContent=k==='pitch'?t+': '+(S[k]<.9?'low':S[k]>1.1?'high':'middle'):t+': '+S[k];i.type='range';i.id=l.htmlFor='s-'+k;i.min=a;i.max=b;i.step=st;i.value=S[k];nm();i.oninput=()=>{S[k]=+i.value;saveS();nm();if(k==='mvol')music()};if(k==='pitch')i.onchange=()=>snd.pop();f.append(l,i);return f}));
 }
 function apply(){$('b-hint').hidden=!S.hint;drawShelf();B.forEach(paint);idle()}
 
@@ -212,19 +221,42 @@ let ac,hiss;
 // Play even when a phone's silent switch is on, where the browser allows it.
 try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
 // Phones only let sound start from a finished touch, so wake it on every one.
-function wake(){if(!S.sound)return;try{ac??=new(window.AudioContext||webkitAudioContext)();if(ac.state!=='running'){ac.resume();const n=ac.createBufferSource();n.buffer=ac.createBuffer(1,1,22050);n.connect(ac.destination);n.start()}}catch{}}
+function wake(){if(!S.sound&&S.music==='off')return;try{ac??=new(window.AudioContext||webkitAudioContext)();if(ac.state!=='running'){ac.resume();const n=ac.createBufferSource();n.buffer=ac.createBuffer(1,1,22050);n.connect(ac.destination);n.start()}music()}catch{}}
 for(const t of['touchend','pointerup','click','keydown'])addEventListener(t,wake,{capture:true,passive:true});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ac&&ac.state!=='running'){try{ac.close()}catch{}ac=null;hiss=null}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hush();else if(ac?.state==='running')music();if(!document.hidden&&ac&&ac.state!=='running'){try{ac.close()}catch{}ac=null;hiss=null}});
 function tone(f,f2,d,w=0,type='sine',v=.16){if(!S.sound)return;try{ac??=new(window.AudioContext||webkitAudioContext)();if(ac.state!=='running')ac.resume();const t=ac.currentTime+w,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f*S.pitch,t);o.frequency.exponentialRampToValueAtTime(f2*S.pitch,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch{}}
-function snap(w,v){if(!S.sound||!ac)return;try{if(!hiss){hiss=ac.createBuffer(1,ac.sampleRate*.03|0,ac.sampleRate);const d=hiss.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)**4}const n=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();n.buffer=hiss;f.type='bandpass';f.frequency.value=2400*S.pitch;f.Q.value=.8;g.gain.value=v;n.connect(f).connect(g).connect(ac.destination);n.start(ac.currentTime+w)}catch{}}
+function snap(w,v,hz=2400){if(!S.sound||!ac)return;try{if(!hiss){hiss=ac.createBuffer(1,ac.sampleRate*.03|0,ac.sampleRate);const d=hiss.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)**4}const n=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();n.buffer=hiss;f.type='bandpass';f.frequency.value=hz*S.pitch;f.Q.value=.8;g.gain.value=v;n.connect(f).connect(g).connect(ac.destination);n.start(ac.currentTime+w)}catch{}}
 const blip=(w,f,v=.34)=>{tone(f,f*3.4,.06,w,'sine',v);snap(w,v*1.3)};
-const snd={join:n=>{tone(230,85,.14,0,'triangle',.5);snap(0,.45);tone(170+n*35,520+n*80,.1,.05,'sine',.38);snap(.06,.2)},soft:()=>tone(210,150,.2,0,'sine',.09),pop(n=3){tone(130,55,.13,0,'sine',.35);for(let i=0;i<Math.min(n,8);i++)blip(i*.075,330+i*45+Math.random()*50)},end:()=>[523,659,784,1047].forEach((f,i)=>tone(f,f,.4,.75+i*.12,'triangle',.12)),quack(){tone(520,330,.13,0,'sawtooth',.06);tone(480,290,.16,.17,'sawtooth',.06)}};
+const snd={join:n=>{tone(230,85,.14,0,'triangle',.5);snap(0,.45);tone(170+n*35,520+n*80,.1,.05,'sine',.38);snap(.06,.2)},soft:()=>tone(210,150,.2,0,'sine',.09),pop(n=3){tone(130,55,.13,0,'sine',.3);snap(0,.8,1500);let t=0;for(let i=0;i<Math.min(n,8);i++){blip(t,300+Math.random()*260,.26+Math.random()*.14);t+=.045+Math.random()*.05}for(let i=0;i<12;i++)snap(.06+Math.random()*.4,.03+Math.random()*.07,3500+Math.random()*4000)},end:()=>[523,659,784,1047].forEach((f,i)=>tone(f,f,.4,.75+i*.12,'triangle',.12)),quack(){tone(520,330,.13,0,'sawtooth',.06);tone(480,290,.16,.17,'sawtooth',.06)}};
 // Android phones vibrate; recent iPhones give a tick when a switch flips.
 const tick=el('label'),sw=el('input');sw.type='checkbox';sw.setAttribute('switch','');sw.tabIndex=-1;tick.append(sw);tick.setAttribute('aria-hidden','true');tick.style.cssText='position:fixed;left:-99px;top:0;opacity:0;pointer-events:none';document.body.append(tick);
 // From iOS 26.5 only a real tap on a switch's label ticks, so each bubble wears one. It is let through only when that tap made a join.
 let armed=false;const tapsw=sw.cloneNode();tapsw.id='tapsw';tapsw.setAttribute('aria-hidden','true');tapsw.style.cssText=tick.style.cssText;document.body.append(tapsw);
 addEventListener('click',e=>{if(e.target.closest?.('.hit')){if(!armed)e.preventDefault();armed=false}},true);
 function buzz(n){if(!S.buzz)return;armed=true;try{if(navigator.vibrate){navigator.vibrate(Array.from({length:Math.min(n,8)*2-1},(_,i)=>i%2?50:25));return}for(let i=0;i<Math.min(n,8);i++)i?setTimeout(()=>tick.click(),i*75):tick.click()}catch{}}
+// ---------- music: made up as it plays, no recordings and no singing ----------
+let mus=null;
+const TUNES={calm:{beat:.44,chance:.4},bouncy:{beat:.27,chance:.62}},CHORDS=[[48,60,64,67],[45,60,64,69],[41,57,60,65],[43,59,62,67]],NOTES=[72,74,76,79,81,84,86];
+function hush(){if(!mus)return;clearInterval(mus.id);const g=mus.g;try{g.gain.setTargetAtTime(0,ac.currentTime,.15);setTimeout(()=>g.disconnect(),900)}catch{}mus=null}
+function music(){
+  if(S.music==='off'||!TUNES[S.music]||document.hidden)return hush();
+  if(!ac||ac.state==='closed')return;
+  if(mus&&(mus.ac!==ac||mus.kind!==S.music))hush();
+  if(!mus){const g=ac.createGain();g.connect(ac.destination);mus={ac,g,kind:S.music,n:0,at:0,p:3,riff:[]};mus.id=setInterval(play,70)}
+  mus.g.gain.setTargetAtTime(S.mvol/10,ac.currentTime,.1);
+}
+function key1(m,at,len,v,type,soft){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=440*2**((m-69)/12);g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(v,at+(soft?len*.3:.01));g.gain.exponentialRampToValueAtTime(.0001,at+len);o.connect(g).connect(mus.g);o.start(at);o.stop(at+len+.05)}
+function play(){
+  if(!mus||ac.state!=='running')return;const T=TUNES[mus.kind],calmly=mus.kind==='calm';
+  if(mus.at<ac.currentTime)mus.at=ac.currentTime+.08;
+  for(;mus.at<ac.currentTime+.4;mus.at+=T.beat,mus.n++){
+    const i=mus.n%8,bar=mus.n>>3,c=CHORDS[bar%4],t=mus.at;
+    if(mus.n%64===0)mus.riff=Array.from({length:16},()=>{if(Math.random()>T.chance)return null;mus.p=Math.max(0,Math.min(6,mus.p+(Math.random()*5|0)-2));return NOTES[mus.p]});
+    if(calmly){if(!i)c.forEach((m,k)=>key1(m,t,T.beat*9,k?.045:.08,'sine',true))}
+    else{if(i===0||i===3||i===4)key1(c[0]+(i===3?7:0),t,.3,.2,'triangle');if(i===2||i===6)c.slice(1).forEach(m=>key1(m,t,.16,.05,'triangle'))}
+    const m=mus.riff[mus.n%16];if(m){key1(m,t,calmly?1.7:.34,calmly?.1:.12,calmly?'sine':'triangle');if(calmly)key1(m+12,t,.7,.02,'sine')}
+  }
+}
 function speak(t){if(!S.speak||!window.speechSynthesis)return;try{t=t.replace(/\p{Extended_Pictographic}|\uFE0F|\u200D/gu,'').trim()||t;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';const v=speechSynthesis.getVoices().find(v=>/en[-_]GB/.test(v.lang));if(v)u.voice=v;u.rate=.95;speechSynthesis.speak(u)}catch{}}
 
 // ---------- game ----------
@@ -255,7 +287,7 @@ function make(words,x,y){
 function paint(b){
   if(!G)return;const i=b.el.firstChild,c=cands(b.words);
   i.replaceChildren(...b.words.map(w=>el('span','',w)));b.el.setAttribute('aria-label',b.words.join(', '));
-  i.style.setProperty('--c',S.colour&&c.length===1?c[0].tint:'#f3fcff');b.fit=0;
+  i.style.setProperty('--c',S.colour&&c.length===1?c[0].tint+'e6':'');b.fit=0;
 }
 function fill(){while(G.rest.length&&B.length<S.max)make([G.rest.pop()]);ensure()}
 function ensure(){
@@ -280,7 +312,15 @@ function bump(b,push){
   const e=el('div','ring');e.style.cssText=`left:${b.x-b.r}px;top:${b.y-b.r}px;width:${b.r*2}px;height:${b.r*2}px`;board.append(e);setTimeout(()=>e.remove(),500);
   B.forEach(o=>{if(o===b)return;const dx=o.x-b.x,dy=o.y-b.y,d=Math.hypot(dx,dy)||1,k=Math.max(0,1-d/(b.r*4.5))*push;o.vx+=dx/d*k;o.vy+=dy/d*k});
 }
-function splash(b){for(let i=0;i<10;i++){const d=el('div','drop');d.style.left=b.x-7+'px';d.style.top=b.y-7+'px';board.append(d);requestAnimationFrame(()=>requestAnimationFrame(()=>{const a=i*.628;d.style.transform=`translate(${Math.cos(a)*b.r*1.9}px,${Math.sin(a)*b.r*1.9}px) scale(.4)`;d.style.opacity=0}));setTimeout(()=>d.remove(),750)}}
+// The film breaks into fine droplets that start at the rim, fly out and fall.
+function splash(b){
+  if(calm.matches)return;
+  for(let i=0;i<30;i++){
+    const d=el('div','drop'),a=i/30*6.283+Math.random()*.2,z=2+Math.random()**2*8,out=b.r*(.25+Math.random()*.75),x=b.x+Math.cos(a)*b.r-z/2,y=b.y+Math.sin(a)*b.r-z/2,ex=x+Math.cos(a)*out,ey=y+Math.sin(a)*out,fall=30+Math.random()*70;
+    d.style.width=d.style.height=z+'px';board.append(d);
+    d.animate([{transform:`translate(${x}px,${y}px)`,opacity:1,easing:'cubic-bezier(.1,.7,.4,1)'},{transform:`translate(${ex}px,${ey}px)`,opacity:1,offset:.4,easing:'cubic-bezier(.5,0,.9,.6)'},{transform:`translate(${ex+Math.cos(a)*8}px,${ey+fall}px) scale(.5)`,opacity:0}],{duration:450+Math.random()*450,fill:'forwards'}).onfinish=()=>d.remove();
+  }
+}
 let sayT;function say(a,b){const s=$('say');s.children[0].textContent=a;s.children[1].textContent=b;s.classList.add('on');clearTimeout(sayT);sayT=setTimeout(()=>s.classList.remove('on'),3200)}
 function hint(){const p=G&&pair();if(!p)return;B.forEach(b=>b.el.classList.remove('glow'));p.forEach(b=>b.el.classList.add('glow'));setTimeout(()=>p.forEach(b=>b.el.classList.remove('glow')),3500)}
 function idle(){clearTimeout(timer);if(S.auto&&G&&G.groups.some(g=>!g.done))timer=setTimeout(()=>{if(!document.querySelector('dialog[open]'))hint();idle()},12000)}
@@ -305,7 +345,7 @@ function step(){
   for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){const a=B[i],b=B[j];if(a===held||b===held)continue;let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(!d){dx=1;d=1}const o=a.r+b.r+5-d;if(o>0){const k=o*.12/d;a.x-=dx*k;a.y-=dy*k;b.x+=dx*k;b.y+=dy*k}}
   for(const b of B){
     b.x=Math.max(b.r+4,Math.min(W-b.r-4,b.x));b.y=Math.max(b.r+4,Math.min(H-b.r-4,b.y));
-    b.el.style.width=b.el.style.height=b.r*2+'px';b.el.style.transform=`translate(${b.x-b.r}px,${b.y-b.r}px)`;
+    b.el.style.width=b.el.style.height=b.r*2+'px';const q=move?Math.sin(b.t*3.2+b.id)*.02:0;b.el.style.transform=`translate(${b.x-b.r}px,${b.y-b.r}px) scale(${1+q},${1-q})`;
     if(Math.abs(b.fit-b.r)>1){b.fit=b.r;const long=Math.max(3,...b.words.flatMap(w=>w.split(/\s+/)).map(w=>w.length)),n=b.words.length,lines=n>2?b.words.reduce((s,w)=>s+Math.ceil(w.length/11),0):b.words.reduce((s,w)=>s+w.split(/\s+/).length,0);b.el.firstChild.style.fontSize=Math.max(10,Math.min(21,b.r*1.72/(long*.63),b.r*1.5/(lines*1.12)))+'px'}
   }
 }
