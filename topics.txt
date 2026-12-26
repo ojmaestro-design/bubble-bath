@@ -167,6 +167,50 @@ Volcanoes: Etna, Vesuvius, Krakatoa, Fuji
 Parts of a river: Source, Meander, Tributary, Mouth
 Parts of a volcano: Crater, Vent, Magma chamber
 
+# Stone Age to Iron Age | KS2 History
+Stone Age: Flint tools, Hunter-gatherers, Skara Brae, Cave painting
+Bronze Age: Amesbury Archer, Beaker pots, Copper and tin, Round barrow
+Iron Age: Hillfort, Celtic tribes, Maiden Castle, Druids
+
+# Ancient Egypt | KS2 History
+Pharaohs: Tutankhamun, Cleopatra, Ramesses II, Hatshepsut
+Egyptian gods: Ra, Anubis, Osiris, Isis
+Making a mummy: Natron, Linen, Canopic jars, Amulets
+Places in Egypt: River Nile, Giza, Valley of the Kings, Sahara Desert
+Egyptian writing: Hieroglyphs, Papyrus, Scribe, Rosetta Stone
+
+# Ancient Greece | KS2 History
+Greek gods: Zeus, Athena, Poseidon, Apollo
+City states: Athens, Sparta, Corinth, Thebes
+Ancient Olympic events: Discus, Javelin, Chariot race, Wrestling
+Greek thinkers: Socrates, Plato, Aristotle, Pythagoras
+Creatures in Greek myths: Minotaur, Medusa, Cyclops, Pegasus
+
+# Romans | KS2 History
+Famous Romans: Julius Caesar, Augustus, Claudius, Nero
+Parts of a Roman house: Atrium, Triclinium, Hypocaust, Mosaic floor
+Roman army: Legionary, Centurion, Legion, Testudo
+Roman gods: Jupiter, Mars, Venus, Neptune
+In a Roman town: Forum, Amphitheatre, Aqueduct, Temple
+Roman Britain: Boudicca, Hadrian's Wall, Londinium, Caerwent
+
+# Anglo-Saxons | KS2 History
+Kingdoms: Mercia, Wessex, Northumbria, East Anglia
+Anglo-Saxon kings: Alfred the Great, Athelstan, Offa, Edward the Confessor
+Early Christian places: Canterbury, Iona, Lindisfarne
+Treasure and stories: Sutton Hoo, Staffordshire Hoard, Beowulf
+
+# Vikings | KS2 History
+Viking gods: Odin, Thor, Loki, Freya
+Parts of a longship: Mast, Sail, Oars, Figurehead
+Places Vikings settled: Jorvik, Iceland, Greenland, Dublin
+Famous Vikings: Erik the Red, Leif Erikson, King Cnut, Eric Bloodaxe
+
+# The Maya | KS2 History
+Maya gods: Itzamna, Chaac, Ix Chel
+Maya cities: Tikal, Chichen Itza, Palenque, Copan
+Maya food: Maize, Cacao, Chilli, Squash
+
 # Romans, Anglo-Saxons and Vikings | KS2 History
 Romans: Julius Caesar, Toga, Colosseum, Hadrian's Wall
 Anglo-Saxons: Sutton Hoo, Alfred the Great, Beowulf, Mercia
