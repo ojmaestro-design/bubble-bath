@@ -132,8 +132,8 @@ Suffixes that make adjectives: -ful, -less, -ous, -able
 
 # Rocks | KS2 Science | Year 3
 Igneous rocks: Granite, Basalt, Obsidian, Pumice
-Sedimentary rocks: Chalk, Limestone, Sandstone, Shale
-Metamorphic rocks: Marble, Slate, Quartzite, Gneiss
+Sedimentary rocks: Chalk, Limestone, Sandstone
+Metamorphic rocks: Marble, Slate
 
 # Conductors and insulators | KS2 Science | Years 4 and 5
 Electrical conductors: Copper, Iron, Steel, Aluminium
