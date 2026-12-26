@@ -63,3 +63,45 @@ Adjectives: Happy, Tall, Shiny, Noisy
 Instruments you hit: Drums, Tambourine, Triangle, Xylophone
 Instruments you blow: Flute, Trumpet, Recorder, Clarinet
 Instruments with strings: Violin, Guitar, Cello, Harp
+
+# Class: Computing basics
+Input devices: Keyboard, Mouse, Microphone, Scanner
+Output devices: Monitor, Printer, Speaker, Projector
+Storage: Hard drive, SSD, USB stick, Memory card
+Operating systems: Windows, macOS, Linux, Android
+
+# Class: Programming
+Data types: Integer, Real, Boolean, String, Character
+Building blocks of a program: Sequence, Selection, Iteration
+Comparison operators: ==, !=, <, >=
+Boolean operators: AND, OR, NOT
+Types of error: Syntax, Logic, Runtime
+
+# Class: Algorithms
+Searches: Linear, Binary
+Sorts: Bubble, Merge, Insertion
+Computational thinking: Abstraction, Decomposition, Pattern recognition
+Ways to show an algorithm: Flowchart, Pseudocode
+
+# Class: Networks
+Network hardware: Router, Switch, NIC, Cable
+Protocols: HTTP, FTP, SMTP, IMAP
+Topologies: Star, Mesh, Bus, Ring
+Types of network: LAN, WAN, PAN
+
+# Class: Cyber security
+Malware: Virus, Worm, Trojan, Ransomware, Spyware
+Social engineering: Phishing, Shoulder surfing, Blagging
+Ways to stay protected: Firewall, Encryption, Strong password, Antivirus
+
+# Class: Inside the CPU
+Parts of the CPU: ALU, Control unit, Cache, Registers
+Registers: MAR, MDR, Program counter, Accumulator
+The CPU cycle: Fetch, Decode, Execute
+Primary memory: RAM, ROM, Cache
+
+# Class: Data
+Units of data: Bit, Nibble, Byte, Kilobyte, Megabyte
+Image files: JPEG, PNG, GIF, BMP
+Sound files: MP3, WAV, AAC, FLAC
+Number systems: Binary, Denary, Hexadecimal
