@@ -44,7 +44,8 @@ header h1{font-size:clamp(24px,6vw,34px);line-height:1.05;margin-right:auto}
 .bub.glow i{box-shadow:0 0 0 7px var(--sun),0 0 24px 10px var(--sun);animation:pulse .9s ease-in-out infinite alternate}
 @keyframes pulse{to{transform:scale(1.07)}}
 .bub.in i{animation:grow .35s ease-out}@keyframes grow{from{transform:scale(.3)}}
-.bub.join i{animation:join .4s ease-out}@keyframes join{40%{transform:scale(1.14,.92)}70%{transform:scale(.95,1.05)}}
+.bub.join i{animation:join .6s ease-out}@keyframes join{18%{transform:scale(1.3,.76)}40%{transform:scale(.84,1.2)}62%{transform:scale(1.1,.92)}82%{transform:scale(.97,1.03)}}
+.ring{position:absolute;border:8px solid #fff;border-radius:50%;pointer-events:none;animation:ring .5s ease-out forwards}@keyframes ring{to{transform:scale(1.9);opacity:0;border-width:1px}}
 .bub.shy i{animation:shy .45s}@keyframes shy{30%{transform:translateX(-7px)}65%{transform:translateX(6px)}}
 .bub.pop{pointer-events:none}.bub.pop i{animation:pop .4s ease-out forwards}@keyframes pop{60%{opacity:1}to{transform:scale(1.5);opacity:0}}
 .drop{position:absolute;width:14px;height:14px;border-radius:50%;background:#fff;pointer-events:none;transition:transform .7s ease-out,opacity .7s}
@@ -100,7 +101,7 @@ textarea{min-height:190px;resize:vertical}
 <dialog id="d-set" aria-labelledby="h-s"><div class="top"><h2 id="h-s">Settings</h2><button data-close>Close</button></div>
 <h3>How much help?</h3><div class="help" id="help"></div><div id="togs"></div><div id="slides"></div>
 <button id="b-test">Test the pop and buzz</button><p class="note" id="t-msg" role="status" style="margin:8px 0 14px"></p>
-<p class="note">These are remembered on this device. Number changes start with the next bath. Version 4.</p>
+<p class="note">These are remembered on this device. Number changes start with the next bath. Version 5.</p>
 <button class="main" id="b-fresh" style="margin-top:14px">Start a new bath</button></dialog>
 <script>
 {
@@ -166,7 +167,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ac&&ac.st
 function tone(f,f2,d,w=0,type='sine',v=.16){if(!S.sound)return;try{ac??=new(window.AudioContext||webkitAudioContext)();if(ac.state!=='running')ac.resume();const t=ac.currentTime+w,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f*S.pitch,t);o.frequency.exponentialRampToValueAtTime(f2*S.pitch,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch{}}
 function snap(w,v){if(!S.sound||!ac)return;try{if(!hiss){hiss=ac.createBuffer(1,ac.sampleRate*.03|0,ac.sampleRate);const d=hiss.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)**4}const n=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();n.buffer=hiss;f.type='bandpass';f.frequency.value=2400*S.pitch;f.Q.value=.8;g.gain.value=v;n.connect(f).connect(g).connect(ac.destination);n.start(ac.currentTime+w)}catch{}}
 const blip=(w,f,v=.34)=>{tone(f,f*3.4,.06,w,'sine',v);snap(w,v*1.3)};
-const snd={join:n=>{tone(170+n*35,520+n*80,.09,0,'sine',.3);snap(.03,.12)},soft:()=>tone(210,150,.2,0,'sine',.09),pop(n=3){tone(130,55,.13,0,'sine',.35);for(let i=0;i<Math.min(n,8);i++)blip(i*.075,330+i*45+Math.random()*50)},end:()=>[523,659,784,1047].forEach((f,i)=>tone(f,f,.4,.75+i*.12,'triangle',.12)),quack(){tone(520,330,.13,0,'sawtooth',.06);tone(480,290,.16,.17,'sawtooth',.06)}};
+const snd={join:n=>{tone(230,85,.14,0,'triangle',.5);snap(0,.45);tone(170+n*35,520+n*80,.1,.05,'sine',.38);snap(.06,.2)},soft:()=>tone(210,150,.2,0,'sine',.09),pop(n=3){tone(130,55,.13,0,'sine',.35);for(let i=0;i<Math.min(n,8);i++)blip(i*.075,330+i*45+Math.random()*50)},end:()=>[523,659,784,1047].forEach((f,i)=>tone(f,f,.4,.75+i*.12,'triangle',.12)),quack(){tone(520,330,.13,0,'sawtooth',.06);tone(480,290,.16,.17,'sawtooth',.06)}};
 // Android phones vibrate; recent iPhones give a tick when a switch flips.
 const tick=el('label'),sw=el('input');sw.type='checkbox';sw.setAttribute('switch','');sw.tabIndex=-1;tick.append(sw);tick.setAttribute('aria-hidden','true');tick.style.cssText='position:fixed;left:-99px;top:0;opacity:0;pointer-events:none';document.body.append(tick);
 function buzz(n){if(!S.buzz)return;try{if(navigator.vibrate){navigator.vibrate(Array.from({length:Math.min(n,8)*2-1},(_,i)=>i%2?50:25));return}for(let i=0;i<Math.min(n,8);i++)i?setTimeout(()=>tick.click(),i*75):tick.click()}catch{}}
@@ -214,10 +215,15 @@ function meet(a,b){
   if(!fits(a,b)){const d=Math.hypot(a.x-b.x,a.y-b.y)||1,ux=(a.x-b.x)/d||1,uy=(a.y-b.y)/d;a.vx+=ux*5;a.vy+=uy*5;b.vx-=ux*3;b.vy-=uy*3;flash(a,'shy');flash(b,'shy');snd.soft();return}
   b.words=[...b.words,...a.words];a.el.remove();B.splice(B.indexOf(a),1);if(sel===a||sel===b)pickUp(null);
   const g=cands(b.words).find(g=>g.keys.length===b.words.length);
-  if(!g){paint(b);flash(b,'join');snd.join(b.words.length);buzz(1);ensure();return}
-  g.done=true;paint(b);B.splice(B.indexOf(b),1);b.el.firstChild.style.setProperty('--c',g.tint);b.el.classList.add('pop');setTimeout(()=>b.el.remove(),420);splash(b);snd.pop(b.words.length);buzz(b.words.length);B.forEach(o=>{const dx=o.x-b.x,dy=o.y-b.y,d=Math.hypot(dx,dy)||1,k=Math.max(0,1-d/(b.r*4))*9;o.vx+=dx/d*k;o.vy+=dy/d*k});
+  if(!g){paint(b);flash(b,'join',620);bump(b,6);snd.join(b.words.length);buzz(1);ensure();return}
+  g.done=true;paint(b);B.splice(B.indexOf(b),1);b.el.firstChild.style.setProperty('--c',g.tint);b.el.classList.add('pop');setTimeout(()=>b.el.remove(),420);splash(b);snd.pop(b.words.length);buzz(b.words.length);bump(b,10);
   B.forEach(paint);drawShelf();say(g.name,b.words.join(', '));speak(g.name);
   if(G.groups.every(g=>g.done)){snd.end();const me=G;setTimeout(()=>{if(G===me)$('end').hidden=false},1500)}else fill();
+}
+// A ring and a shove for the neighbours, so a join can be seen as well as heard.
+function bump(b,push){
+  const e=el('div','ring');e.style.cssText=`left:${b.x-b.r}px;top:${b.y-b.r}px;width:${b.r*2}px;height:${b.r*2}px`;board.append(e);setTimeout(()=>e.remove(),500);
+  B.forEach(o=>{if(o===b)return;const dx=o.x-b.x,dy=o.y-b.y,d=Math.hypot(dx,dy)||1,k=Math.max(0,1-d/(b.r*4.5))*push;o.vx+=dx/d*k;o.vy+=dy/d*k});
 }
 function splash(b){for(let i=0;i<10;i++){const d=el('div','drop');d.style.left=b.x-7+'px';d.style.top=b.y-7+'px';board.append(d);requestAnimationFrame(()=>requestAnimationFrame(()=>{const a=i*.628;d.style.transform=`translate(${Math.cos(a)*b.r*1.9}px,${Math.sin(a)*b.r*1.9}px) scale(.4)`;d.style.opacity=0}));setTimeout(()=>d.remove(),750)}}
 let sayT;function say(a,b){const s=$('say');s.children[0].textContent=a;s.children[1].textContent=b;s.classList.add('on');clearTimeout(sayT);sayT=setTimeout(()=>s.classList.remove('on'),3200)}
