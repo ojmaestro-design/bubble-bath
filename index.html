@@ -105,6 +105,7 @@ select{width:100%;min-height:46px;padding:8px 12px;font:inherit;color:inherit;bo
 <div class="by"><img class="l-light" src="oj-maestro-logo-light.png" alt="OJ Maestro" width="280"><img class="l-dark" src="oj-maestro-logo-dark.png" alt="OJ Maestro" width="280"></div></div>
 <div id="v-edit" hidden><div class="top"><h2 id="h-e">New topic</h2><button id="b-cancel">Back</button></div>
 <div class="f"><label for="e-name">Topic name</label><input type="text" id="e-name" maxlength="40" autocomplete="off"></div>
+<div class="add" id="e-where"><div><label for="e-cat">Show it under</label><select id="e-cat"></select></div><div><label for="e-sub">Subject</label><select id="e-sub"></select></div></div>
 <div class="f"><label for="e-text">Word lists, one group on each line</label><textarea id="e-text" placeholder="Farm animals: cow, pig, sheep, hen&#10;Sea animals: crab, whale, seal"></textarea>
 <p class="note">Paste a whole note in. Groups can be any size from two words up. Emojis work too, such as 🐄 or 🐄 cow.</p></div>
 <h3>What the game sees</h3><div id="prev"></div>
@@ -118,7 +119,7 @@ select{width:100%;min-height:46px;padding:8px 12px;font:inherit;color:inherit;bo
 <h3>How much help?</h3><div class="help" id="help"></div><h3>Music</h3><div class="help" id="mus"></div><div id="togs"></div><div id="slides"></div>
 <div id="lockbox" class="f"><h3>Topic lock</h3><p class="note" id="lock-m"></p><button id="b-lock"></button></div>
 <button id="b-test">Test the pop and buzz</button><p class="note" id="t-msg" role="status" style="margin:8px 0 14px"></p>
-<p class="note">These are remembered on this device. Number changes start with the next bath. Version 13.</p>
+<p class="note">These are remembered on this device. Number changes start with the next bath. Version 14.</p>
 <button class="main" id="b-fresh" style="margin-top:14px">Start a new bath</button><div class="tip" id="tip" hidden><p>Bubble Bath is free to use. If it helps, you can say thanks with a small tip.</p><a href="https://buymeacoffee.com/ojmaestro" target="_blank" rel="noopener">Buy me a coffee</a></div><div class="by"><img class="l-light" src="oj-maestro-logo-light.png" alt="OJ Maestro" width="280"><img class="l-dark" src="oj-maestro-logo-dark.png" alt="OJ Maestro" width="280"></div></dialog>
 <script>
 {
@@ -131,6 +132,8 @@ const TINT=['#ffe08a','#a9e5ff','#cdf2a8','#e3caff','#ffc9a3','#a8f0de','#ffc2dd
 // The full list is in topics.txt. These four are here so the first game starts at once.
 const BUILTIN='# Days and months\nWeekdays: Monday, Tuesday, Wednesday, Thursday, Friday\nWeekend: Saturday, Sunday\n# Space\nRocky planets: Mercury, Venus, Earth, Mars\nGiant planets: Jupiter, Saturn, Uranus, Neptune\n# SpongeBob\nBikini Bottom friends: SpongeBob, Patrick, Squidward, Sandy\n# Mario\nMario power-ups: Super Mushroom, Fire Flower, Super Star, Ice Flower';
 const slug=n=>key(n).replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'')||'topic';
+const CATS=[['KS2','Key Stage 2'],['KS3','Key Stage 3'],['GCSE','GCSE'],['Fun','Just for fun'],['own','My own']];
+const SUBS=['English','Maths','Science','Computing','Geography','History','Music','Art','Design and technology','Languages','PE','PSHE','RE'];
 function readFile(t,name){const out=[];let cur;for(const l of String(t).replace(/^\uFEFF/,'').split(/\r?\n/)){const m=l.match(/^#\s+(.+)/);if(m)out.push(cur={name:m[1].trim().slice(0,120),text:''});else{if(!cur){if(!l.trim())continue;out.push(cur={name,text:''})}cur.text+=l+'\n'}}return out.map(p=>{const[n,where='',year='']=p.name.split('|').map(x=>x.trim()),name=n.slice(0,40)||'Topic',w=where.match(/^(KS2|KS3|GCSE|Fun)\b\s*(.*)/i);return{id:slug(name),name,text:p.text.trim(),cat:w?w[1].replace(/^ks/i,'KS').replace(/^gcse/i,'GCSE').replace(/^fun/i,'Fun'):'',sub:w?.[2]||'',year}}).filter(p=>parse(p.text).some(g=>g.words.length>1))}
 // ---------- class link and lock ----------
 let LINK='';
@@ -180,7 +183,7 @@ function parse(t){
 const Q=new URLSearchParams(location.search),SCHOOL=Q.has('teachers');
 const trim=a=>SCHOOL?a.filter(p=>p.cat!=='Fun'&&!['spongebob','mario'].includes(p.id)):a;
 let STARTERS=trim(readFile(load('shared',BUILTIN),'Topic')),saved=load('sets',{});
-const packs=()=>{const m=new Map(STARTERS.map(p=>[p.id,p]));for(const id in saved){const p=saved[id];if(p.hidden)m.delete(id);else{const b=m.get(id);m.set(id,{id,name:String(p.name||'Topic'),text:String(p.text||''),cat:b?b.cat:'own',sub:b?.sub||'',year:b?.year||''})}}return[...m.values()]};
+const packs=()=>{const m=new Map(STARTERS.map(p=>[p.id,p]));for(const id in saved){const p=saved[id];if(p.hidden)m.delete(id);else{const b=m.get(id);m.set(id,{id,name:String(p.name||'Topic'),text:String(p.text||''),cat:b?b.cat:CATS.some(c=>c[0]===p.cat)?p.cat:'own',sub:String((b?b.sub:p.sub)||''),year:b?.year||'',mine:!b})}}return[...m.values()]};
 // A class link looks like ?class=networks,data. It plays only those topics, taken from topics.txt, with no way to add or edit.
 const CLASS=(Q.get('class')||'').split(',').map(slug).filter(x=>x!=='topic');
 // A teacher's own words travel inside the link, after the #, and are checked again when it is opened.
@@ -189,7 +192,7 @@ const open64=t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g,'+'
 const OWN=(()=>{const m=location.hash.match(/^#own=([\w-]+)$/);if(!m)return null;try{return readFile(open64(m[1]).slice(0,6000),'Class words')}catch{return[]}})();
 const INCLASS=!!(CLASS.length||OWN);
 const STARTON=['days-and-months','space','spongebob','mario','quiz-shows'];
-const ticked=p=>p.cat==='own'||!p.cat||STARTON.includes(p.id)?!S.off.includes(p.id):S.on.includes(p.id);
+const ticked=p=>p.mine||!p.cat||STARTON.includes(p.id)?!S.off.includes(p.id):S.on.includes(p.id);
 const tickTo=(p,v)=>{S.on=S.on.filter(x=>x!==p.id);S.off=S.off.filter(x=>x!==p.id);S[v?'on':'off'].push(p.id)};
 const playing=()=>INCLASS?[...STARTERS.filter(p=>CLASS.includes(p.id)),...(OWN&&!rude(OWN).length?OWN:[])]:packs().filter(ticked);
 addEventListener('hashchange',()=>{if(INCLASS||/^#own=/.test(location.hash))location.reload()});
@@ -359,32 +362,37 @@ const size=()=>{W=board.clientWidth;H=board.clientHeight};new ResizeObserver(siz
 
 // ---------- topics screen ----------
 let ed=null;
-const CATS=[['KS2','Key Stage 2'],['KS3','Key Stage 3'],['GCSE','GCSE'],['Fun','Just for fun'],['own','My own']];
 function drawPacks(){
-  const row=p=>{const r=el('div','pack'),l=el('label'),c=el('input'),t=el('span','',p.name),e=el('button','','Edit');c.type='checkbox';c.id='p-'+p.id;c.checked=ticked(p);c.onchange=()=>{tickTo(p,c.checked);saveS();showLink()};t.append(el('small','',(p.year?p.year+'. ':'')+parse(p.text).map(g=>g.name).join(', ')));e.setAttribute('aria-label','Edit '+p.name);e.onclick=()=>guard(()=>edit(p));l.append(c,t);r.append(l,e);return r};
-  const all=packs().map(p=>p.cat?p:{...p,cat:'Fun'}),cats=CATS.filter(([k])=>k==='own'||all.some(p=>p.cat===k));
+  const row=p=>{const r=el('div','pack'),l=el('label'),c=el('input'),t=el('span','',p.name),e=el('button','','Edit');c.type='checkbox';c.id='p-'+p.id;c.checked=ticked(p);c.onchange=()=>{tickTo(p,c.checked);saveS();showLink()};t.append(el('small','',(p.mine&&S.cat!=='own'?'Yours. ':'')+(p.year?p.year+'. ':'')+parse(p.text).map(g=>g.name).join(', ')));e.setAttribute('aria-label','Edit '+p.name);e.onclick=()=>guard(()=>edit(p));l.append(c,t);r.append(l,e);return r};
+  const all=packs().map(p=>p.cat?p:{...p,cat:'Fun'}),cats=CATS.filter(([k])=>k==='own'||!(SCHOOL&&k==='Fun')&&all.some(p=>p.cat===k));
   if(!cats.some(([k])=>k===S.cat))S.cat='KS2';
   $('cat').replaceChildren(...cats.map(([k,n])=>new Option(n,k,false,k===S.cat)));
-  const here=all.filter(p=>p.cat===S.cat),subs=[...new Set(here.map(p=>p.sub).filter(Boolean))].sort(),pick=subs.includes(S.sub)?S.sub:'';
+  const here=all.filter(p=>S.cat==='own'?p.mine:p.cat===S.cat),subs=[...new Set(here.map(p=>p.sub).filter(Boolean))].sort(),pick=subs.includes(S.sub)?S.sub:'';
   $('sub').replaceChildren(new Option('All subjects',''),...subs.map(x=>new Option(x,x,false,x===pick)));$('sub-f').hidden=subs.length<2;
-  const out=[];for(const x of pick?[pick]:subs.length?subs:['']){if(x)out.push(el('h3','subj',x));out.push(...here.filter(p=>p.sub===x).map(row))}
+  const out=[];for(const x of pick?[pick]:[...subs,'']){if(x)out.push(el('h3','subj',x));out.push(...here.filter(p=>p.sub===x).map(row))}
   $('packs').replaceChildren(...(here.length?out:[el('p','note','Topics you make will show here.')]));showLink();
   $('b-back').hidden=!STARTERS.some(p=>saved[p.id]?.hidden);where();
 }
-function edit(p){ed={id:p.id||null,name:p.name||'',text:p.text||''};$('v-list').hidden=true;$('v-edit').hidden=false;$('h-e').textContent=p.id?'Edit topic':'New topic';$('e-name').value=ed.name;$('e-text').value=ed.text;$('b-del').hidden=!p.id;$('b-del').textContent='Remove topic';$('e-msg').textContent='';preview();$('d-topics').scrollTop=0}
+function edit(p){
+  const fresh=!p.id;ed={id:p.id||null,name:p.name||'',text:p.text||'',cat:p.cat||(fresh?S.cat:'own'),sub:p.sub??(fresh?S.sub||'':'')};
+  if(SCHOOL&&ed.cat==='Fun')ed.cat='own';
+  $('e-where').hidden=!fresh&&!p.mine; // built-in topics keep their place
+  $('e-cat').replaceChildren(...CATS.filter(([k])=>!(SCHOOL&&k==='Fun')).map(([k,n])=>new Option(n,k,false,k===ed.cat)));
+  $('e-sub').replaceChildren(new Option('No subject',''),...[...new Set([...SUBS,ed.sub].filter(Boolean))].map(x=>new Option(x,x,false,x===ed.sub)));
+  $('v-list').hidden=true;$('v-edit').hidden=false;$('h-e').textContent=p.id?'Edit topic':'New topic';$('e-name').value=ed.name;$('e-text').value=ed.text;$('b-del').hidden=!p.id;$('b-del').textContent='Remove topic';$('e-msg').textContent='';preview();$('d-topics').scrollTop=0}
 function list(){ed=null;keep('draft',null);$('v-edit').hidden=true;$('v-list').hidden=false;drawPacks()}
 function preview(){
-  if(ed){ed.name=$('e-name').value;ed.text=$('e-text').value;keep('draft',ed)}
+  if(ed){ed.name=$('e-name').value;ed.text=$('e-text').value;ed.cat=$('e-cat').value;ed.sub=$('e-sub').value;keep('draft',ed)}
   const gs=parse($('e-text').value),n={};gs.forEach(g=>g.words.forEach(w=>(n[key(w)]??=[w,0])[1]++));
   const out=gs.map(g=>{const d=el('div','g');d.append(el('b','',g.name),el('br'),...g.words.map(w=>el('span','',w)));if(g.words.length<2)d.append(el('small','note',' Add '+(g.words.length?'one more word':'two words')+' to use this group'));return d});
   const both=Object.values(n).filter(x=>x[1]>1).map(x=>x[0]);if(both.length)out.push(el('p','note',both.join(', ')+(both.length>1?' are':' is')+' in more than one group. Either group will count.'));
   $('prev').replaceChildren(...(out.length?out:[el('p','note','Your groups will appear here as you type.')]));
   $('gl').replaceChildren(...gs.map(g=>{const o=el('option');o.value=g.name;return o}));
 }
-$('e-name').oninput=$('e-text').oninput=preview;
+$('e-name').oninput=$('e-text').oninput=$('e-cat').onchange=$('e-sub').onchange=preview;
 $('b-add').onclick=()=>{const w=$('a-w').value.trim(),gs=parse($('e-text').value),n=$('a-g').value.trim()||gs.at(-1)?.name||'Group 1';if(!w)return $('a-w').focus();let g=gs.find(g=>key(g.name)===key(n));if(!g)gs.push(g={name:n,words:[]});if(!g.words.some(x=>key(x)===key(w)))g.words.push(w);$('e-text').value=gs.map(g=>g.name+': '+g.words.join(', ')).join('\n');$('a-w').value='';$('a-w').focus();preview()};
 $('a-w').onkeydown=e=>{if(e.key==='Enter')$('b-add').click()};
-$('b-save').onclick=()=>{const text=$('e-text').value.trim();if(!parse(text).some(g=>g.words.length>1)){$('e-msg').textContent='Add a group with at least two words, then save.';return}const id=ed.id||'t'+Date.now().toString(36)+(Math.random()*1e4|0);const mine=!STARTERS.some(p=>p.id===id);tickTo({id},true);if(mine)S.cat='own';saveS();change(id,{name:$('e-name').value.trim()||parse(text)[0].name,text});list()};
+$('b-save').onclick=()=>{const text=$('e-text').value.trim();if(!parse(text).some(g=>g.words.length>1)){$('e-msg').textContent='Add a group with at least two words, then save.';return}const id=ed.id||'t'+Date.now().toString(36)+(Math.random()*1e4|0);const mine=!STARTERS.some(p=>p.id===id);tickTo({id},true);const put=mine?{cat:$('e-cat').value,sub:$('e-sub').value}:{};if(mine){S.cat=put.cat;S.sub=''}saveS();change(id,{name:$('e-name').value.trim()||parse(text)[0].name,text,...put});list()};
 $('b-del').onclick=()=>{const b=$('b-del');if(b.textContent==='Remove topic'){b.textContent='Tap again to remove';return}const s=STARTERS.some(p=>p.id===ed.id);change(ed.id,s?{hidden:true}:null);list()};
 $('b-back').onclick=()=>guard(()=>STARTERS.forEach(p=>{if(saved[p.id]?.hidden)change(p.id,null)}));
 $('b-out').onclick=async()=>{
@@ -396,11 +404,11 @@ let clash=[];
 $('b-in').onclick=()=>guard(()=>$('file').click());
 $('file').onchange=async()=>{
   const f=$('file').files[0];if(!f)return;let ps=[];try{ps=readFile(await f.text(),f.name.replace(/\.\w+$/,''))}catch{}$('file').value='';clash=[];let n=0;
-  for(const p of ps){const old=packs().find(x=>key(x.name)===key(p.name));if(!old){let id=p.id,i=2;while(packs().some(x=>x.id===id))id=p.id+'-'+i++;change(id,{name:p.name,text:p.text});n++}else if(lines(old.text)!==lines(p.text))clash.push([old.id,p])}
+  for(const p of ps){const old=packs().find(x=>key(x.name)===key(p.name));if(!old){let id=p.id,i=2;while(packs().some(x=>x.id===id))id=p.id+'-'+i++;change(id,{name:p.name,text:p.text,cat:p.cat||'own',sub:p.sub});n++}else if(lines(old.text)!==lines(p.text))clash.push([old.id,p])}
   $('f-ask').hidden=!clash.length;
   $('f-msg').textContent=!ps.length?'There were no word groups in that file.':(n?n+(n>1?' new topics added. ':' new topic added. '):clash.length?'':'You already have everything in that file.')+(clash.length?'Different lists are already here for: '+clash.map(c=>c[1].name).join(', ')+'.':'');
 };
-$('b-rep').onclick=()=>{clash.forEach(([id,p])=>change(id,{name:p.name,text:p.text}));$('f-ask').hidden=true;$('f-msg').textContent='Updated from the file.'};
+$('b-rep').onclick=()=>{clash.forEach(([id,p])=>change(id,{...saved[id],hidden:false,name:p.name,text:p.text}));$('f-ask').hidden=true;$('f-msg').textContent='Updated from the file.'};
 $('b-mine').onclick=()=>{$('f-ask').hidden=true;$('f-msg').textContent='Kept yours.'};
 $('b-copy').onclick=async()=>{try{await navigator.clipboard.writeText($('prompt').textContent);$('b-copy').textContent='Copied'}catch{getSelection().selectAllChildren($('prompt'));$('b-copy').textContent='Selected, now copy it'}setTimeout(()=>$('b-copy').textContent='Copy',2500)};
 $('cat').onchange=()=>{S.cat=$('cat').value;S.sub='';saveS();drawPacks()};$('sub').onchange=()=>{S.sub=$('sub').value;saveS();drawPacks()};
