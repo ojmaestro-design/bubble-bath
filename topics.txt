@@ -1,0 +1,65 @@
+# Days and months
+Weekdays: Monday, Tuesday, Wednesday, Thursday, Friday
+Weekend: Saturday, Sunday
+Summer months: June, July, August
+Winter months: December, January, February
+
+# Space
+Rocky planets: Mercury, Venus, Earth, Mars
+Giant planets: Jupiter, Saturn, Uranus, Neptune
+Other things in space: Sun, Moon, Comet, Asteroid
+
+# SpongeBob
+Bikini Bottom friends: SpongeBob, Patrick, Squidward, Sandy
+Bikini Bottom places: Krusty Krab, Chum Bucket, Goo Lagoon, Jellyfish Fields
+
+# Mario
+Mario power-ups: Super Mushroom, Fire Flower, Super Star, Ice Flower
+Mario heroes: Mario, Luigi, Peach, Toad
+Mario baddies: Bowser, Goomba, Boo, Koopa Troopa
+
+# Animals
+Mammals: Dog, Whale, Bat, Elephant
+Birds: Robin, Owl, Penguin, Duck
+Reptiles: Snake, Lizard, Tortoise, Crocodile
+Amphibians: Frog, Toad, Newt, Salamander
+Insects: Ant, Bee, Beetle, Butterfly
+
+# Shapes
+2D shapes: Circle, Square, Triangle, Hexagon
+3D shapes: Cube, Sphere, Cone, Cylinder
+
+# Numbers
+Even numbers: 2, 4, 6, 8
+Odd numbers: 1, 3, 5, 7
+
+# Measuring
+Units of weight: gram, kilogram, tonne
+Units of length: millimetre, centimetre, metre, kilometre
+Units of time: second, minute, hour
+Units for liquids: millilitre, litre
+
+# Solids, liquids and gases
+Solids: Ice, Wood, Brick, Steel
+Liquids: Water, Milk, Oil, Juice
+Gases: Oxygen, Helium, Steam, Carbon dioxide
+
+# Human body
+Organs: Heart, Lungs, Brain, Stomach
+Bones: Skull, Ribs, Spine, Pelvis
+Senses: Sight, Hearing, Smell, Taste, Touch
+
+# Our world
+Continents: Africa, Antarctica, Asia, Europe, North America, South America, Oceania
+Oceans: Atlantic, Pacific, Indian, Arctic, Southern
+UK countries: England, Scotland, Wales, Northern Ireland
+
+# Types of word
+Nouns: Table, Dog, School, Apple
+Verbs: Run, Jump, Eat, Sing
+Adjectives: Happy, Tall, Shiny, Noisy
+
+# Musical instruments
+Instruments you hit: Drums, Tambourine, Triangle, Xylophone
+Instruments you blow: Flute, Trumpet, Recorder, Clarinet
+Instruments with strings: Violin, Guitar, Cello, Harp

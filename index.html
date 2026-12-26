@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<title>Bubble Bath</title>
+<meta name="description" content="Join the word bubbles that belong together.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#ffb5c5"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Bubble Bath">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Fredoka;src:url(fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
+:root{color-scheme:light dark;--wall:#ffb5c5;--line:#ffcbd6;--ink:#3b0f2e;--panel:#fff6f8;--soft:#ffdbe3;--water:#22b8c7;--tub:#ffffff;--box:#fff;--sun:#ffd23f;--dark:#3b0f2e}
+@media(prefers-color-scheme:dark){:root{--wall:#4b1d42;--line:#5c2a52;--ink:#ffeaf1;--panel:#34122d;--soft:#5a2850;--water:#12707f;--tub:#d9c9d8;--sun:#ffd23f;--dark:#3b0f2e;--box:#24091f}}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;overscroll-behavior:none}
+body{margin:0;background:var(--wall);color:var(--ink);font:500 17px/1.45 Fredoka,"Trebuchet MS",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 18px;border:0;border-radius:22px;background:var(--panel);cursor:pointer;touch-action:manipulation}
+button.main{background:var(--sun);color:var(--dark);font-weight:600}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+h1,h2,h3,p{margin:0}h2{font-size:28px;line-height:1.1}h3{font-size:19px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{display:flex;align-items:center;gap:8px;padding:10px 16px;flex-wrap:wrap}
+header h1{font-size:clamp(24px,6vw,34px);line-height:1.05;margin-right:auto}
+@media(max-width:480px){header{gap:6px;padding:10px 12px}header h1{font-size:21px}header button{padding:8px 11px;font-size:16px}}
+#shelf{display:flex;gap:8px;flex-wrap:wrap;padding:0 16px 10px;min-height:46px}
+#shelf button{min-height:36px;padding:4px 14px;border-radius:8px 8px 14px 14px;font-size:15px;background:var(--soft)}
+#shelf .done{background:var(--c);color:var(--dark);font-weight:600}
+#shelf .blank{width:64px;opacity:.75}
+</style>
+<header><h1>Bubble Bath</h1>
+<button id="b-hint">Hint</button><button id="b-topics">Topics</button><button id="b-set">Settings</button></header>
+<div id="shelf" aria-label="Groups"></div>
+<style>
+#board{position:relative;flex:1;overflow:hidden;border-top:6px solid var(--panel);background:linear-gradient(var(--line) 3px,transparent 3px) 0 0/72px 72px,linear-gradient(90deg,var(--line) 3px,transparent 3px) 0 0/72px 72px,var(--wall);user-select:none;-webkit-user-select:none}
+#scene{position:absolute;left:0;right:0;bottom:0;width:100%;height:34%;pointer-events:none}
+#duck{position:absolute;right:9%;bottom:19%;width:92px;height:84px;padding:0;background:none;animation:bob 4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(7px) rotate(-4deg)}}
+.bub{position:absolute;left:0;top:0;padding:0;border-radius:50%;touch-action:none;cursor:grab;background:none;min-height:0;will-change:transform}
+.bub i{position:absolute;inset:0;border-radius:50%;font-style:normal;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.12;color:var(--dark);font-weight:600;border:3px solid #fff;background:radial-gradient(circle at 32% 24%,#fff 0 9%,transparent 10%),radial-gradient(circle at 50% 45%,var(--c,#f3fcff) 55%,#bdeaf5);box-shadow:0 5px 0 #3b0f2e26;transition:box-shadow .2s}
+.bub span{max-width:88%}
+.bub.sel i,.bub.over i{box-shadow:0 0 0 5px var(--ink)}
+.bub.glow i{box-shadow:0 0 0 7px var(--sun),0 0 24px 10px var(--sun);animation:pulse .9s ease-in-out infinite alternate}
+@keyframes pulse{to{transform:scale(1.07)}}
+.bub.in i{animation:grow .35s ease-out}@keyframes grow{from{transform:scale(.3)}}
+.bub.join i{animation:join .4s ease-out}@keyframes join{40%{transform:scale(1.14,.92)}70%{transform:scale(.95,1.05)}}
+.bub.shy i{animation:shy .45s}@keyframes shy{30%{transform:translateX(-7px)}65%{transform:translateX(6px)}}
+.bub.pop{pointer-events:none}.bub.pop i{animation:pop .4s ease-out forwards}@keyframes pop{60%{opacity:1}to{transform:scale(1.5);opacity:0}}
+.drop{position:absolute;width:14px;height:14px;border-radius:50%;background:#fff;pointer-events:none;transition:transform .7s ease-out,opacity .7s}
+#say{position:absolute;left:50%;top:14px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);padding:12px 22px;border-radius:20px;background:var(--dark);color:#fff;text-align:center;pointer-events:none;opacity:0;transition:opacity .25s;z-index:900}
+#say.on{opacity:1}#say b{display:block;font-size:22px;font-weight:600;color:var(--sun)}
+#end{position:absolute;inset:0;margin:auto;width:min(340px,calc(100% - 32px));height:max-content;padding:26px;border-radius:28px;background:var(--panel);text-align:center;display:grid;gap:12px;z-index:901}
+</style>
+<main id="board">
+<svg id="scene" viewBox="0 0 800 260" preserveAspectRatio="none" aria-hidden="true">
+<path d="M0 74q50-22 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0V260H0z" fill="var(--water)"/>
+<path d="M0 104q60-16 120 0t120 0 120 0 120 0 120 0 120 0 120 0V260H0z" fill="#fff" opacity=".16"/>
+<g fill="#fff"><circle cx="20" cy="128" r="46"/><circle cx="82" cy="140" r="38"/><circle cx="140" cy="132" r="46"/><circle cx="206" cy="146" r="34"/><circle cx="268" cy="138" r="42"/><circle cx="338" cy="148" r="34"/><circle cx="402" cy="138" r="42"/><circle cx="474" cy="148" r="34"/><circle cx="540" cy="140" r="40"/><circle cx="610" cy="146" r="36"/><circle cx="680" cy="136" r="44"/><circle cx="748" cy="142" r="38"/><circle cx="796" cy="130" r="42"/></g>
+<rect y="158" width="800" height="102" fill="var(--tub)"/><rect y="158" width="800" height="20" fill="#3b0f2e" opacity=".09"/><rect y="236" width="800" height="24" fill="#3b0f2e" opacity=".08"/>
+</svg>
+<button id="duck" aria-label="Quack the duck"><svg viewBox="0 0 110 100" width="92" height="84"><path d="M12 58q-8-16 2-20 12 14 30 10 4 0 6-4-12-10-6-26 8-16 26-13 20 4 20 24 0 10-7 17 12 8 10 24-3 22-42 22T12 58z" fill="#ffd23f"/><path d="M14 66q6 26 42 26 34 0 37-20-14 10-38 8-28-2-41-14z" fill="#efb11f"/><path d="M34 60q18-10 32 2-6 16-20 14-12-2-12-16z" fill="#f7c22c"/><path d="M88 26q18-2 19 5-4 9-20 7z" fill="#f2683c"/><circle cx="75" cy="24" r="5" fill="#3b0f2e"/><circle cx="77" cy="22" r="1.7" fill="#fff"/></svg></button>
+<div id="say" role="status"><b></b><span></span></div>
+<div id="end" hidden><h2>All popped!</h2><p>The bath is ready for more bubbles.</p><button class="main" id="b-again">More bubbles</button><button id="b-pick">Choose topics</button></div>
+</main>
+<style>
+dialog{width:min(680px,100%);max-width:100%;height:100%;max-height:100%;margin:0 0 0 auto;border:0;padding:20px;background:var(--panel);color:var(--ink);overflow:auto}
+dialog::backdrop{background:#3b0f2e80}
+dialog button{background:var(--soft)}dialog button.main{background:var(--sun)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pack{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:2px solid var(--soft)}
+.pack label{flex:1;display:flex;gap:12px;align-items:center;cursor:pointer}.pack small,.note{font-size:15px;opacity:.85}.pack small{display:block}
+input[type=checkbox]{width:28px;height:28px;flex:none;accent-color:#d6336c}
+input[type=range]{width:100%;height:44px;accent-color:#d6336c}
+input[type=text],textarea{width:100%;padding:10px 14px;border:2px solid var(--ink);border-radius:14px;background:var(--box);font-size:17px}
+textarea{min-height:190px;resize:vertical}
+.f{display:grid;gap:6px;margin:16px 0}
+.g{padding:8px 0}.g b{font-weight:600}.g span{display:inline-block;margin:3px 5px 3px 0;padding:2px 12px;border-radius:14px;background:var(--soft)}
+.help{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 14px}.help button{padding:8px 4px;height:auto}.help [aria-pressed=true]{background:var(--sun);color:var(--dark);font-weight:600}
+.tog{display:flex;gap:14px;align-items:center;padding:9px 0;cursor:pointer}
+.add{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.add button{grid-column:1/-1}
+</style>
+<dialog id="d-topics" aria-labelledby="h-t">
+<div id="v-list"><div class="top"><h2 id="h-t">Topics</h2><button data-close>Close</button></div>
+<p>Ticked topics get mixed together in the bath.</p><div id="packs"></div>
+<div class="row" style="margin-top:16px"><button class="main" id="b-play">Play these</button><button id="b-new">Make a new topic</button><button id="b-back" hidden>Bring back starter topics</button></div>
+<h3 style="margin-top:22px">Topics file</h3><div class="row" style="margin-top:8px"><button id="b-out">Save topics to a file</button><button id="b-in">Load topics from a file</button><input type="file" id="file" accept=".txt,text/plain" hidden></div>
+<p class="note" id="f-msg" role="status" style="margin-top:8px"></p><div class="row" id="f-ask" hidden><button class="main" id="b-rep">Use the ones in the file</button><button id="b-mine">Keep mine</button></div>
+<p class="note" id="where" style="margin-top:14px"></p></div>
+<div id="v-edit" hidden><div class="top"><h2 id="h-e">New topic</h2><button id="b-cancel">Back</button></div>
+<div class="f"><label for="e-name">Topic name</label><input type="text" id="e-name" maxlength="40" autocomplete="off"></div>
+<div class="f"><label for="e-text">Word lists, one group on each line</label><textarea id="e-text" placeholder="Farm animals: cow, pig, sheep, hen&#10;Sea animals: crab, whale, seal"></textarea>
+<p class="note">Paste a whole note in. Groups can be any size from two words up. Emojis work too, such as 🐄 or 🐄 cow.</p></div>
+<h3>What the game sees</h3><div id="prev"></div>
+<div class="f"><h3>Add one word</h3><div class="add"><input type="text" id="a-g" aria-label="Group" placeholder="Group" list="gl" autocomplete="off"><input type="text" id="a-w" aria-label="Word" placeholder="Word" autocomplete="off"><datalist id="gl"></datalist><button id="b-add">Add word</button></div></div>
+<div class="f"><h3>Get a list from AI</h3><p class="note">Copy this, change the topic, then paste the answer in the box above.</p><p id="prompt" class="note">Give me 4 groups of 4 words about [topic] for a 10-year-old. One group per line, like this: Group name: word, word, word, word. Keep it simple. Reply with only the list.</p><button id="b-copy">Copy</button></div>
+<div class="row"><button class="main" id="b-save">Save topic</button><button id="b-del">Remove topic</button></div><p id="e-msg" class="note" role="status" style="margin-top:10px"></p></div>
+</dialog>
+<dialog id="d-set" aria-labelledby="h-s"><div class="top"><h2 id="h-s">Settings</h2><button data-close>Close</button></div>
+<h3>How much help?</h3><div class="help" id="help"></div><div id="togs"></div><div id="slides"></div>
+<button id="b-test">Test the pop and buzz</button><p class="note" id="t-msg" role="status" style="margin:8px 0 14px"></p>
+<p class="note">These are remembered on this device. Number changes start with the next bath. Version 4.</p>
+<button class="main" id="b-fresh" style="margin-top:14px">Start a new bath</button></dialog>
+<script>
+{
+const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('bubblebath-'+k))??d}catch{return d}},keep=(k,v)=>{try{localStorage.setItem('bubblebath-'+k,JSON.stringify(v))}catch{}};
+const key=w=>w.trim().toLowerCase(),mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const TINT=['#ffe08a','#a9e5ff','#cdf2a8','#e3caff','#ffc9a3','#a8f0de','#ffc2dd','#d9dcff'];
+
+// ---------- topics ----------
+// The full list is in topics.txt. These four are here so the first game starts at once.
+const BUILTIN='# Days and months\nWeekdays: Monday, Tuesday, Wednesday, Thursday, Friday\nWeekend: Saturday, Sunday\n# Space\nRocky planets: Mercury, Venus, Earth, Mars\nGiant planets: Jupiter, Saturn, Uranus, Neptune\n# SpongeBob\nBikini Bottom friends: SpongeBob, Patrick, Squidward, Sandy\n# Mario\nMario power-ups: Super Mushroom, Fire Flower, Super Star, Ice Flower';
+const slug=n=>key(n).replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'')||'topic';
+function readFile(t,name){const out=[];let cur;for(const l of String(t).replace(/^\uFEFF/,'').split(/\r?\n/)){const m=l.match(/^#\s+(.+)/);if(m)out.push(cur={name:m[1].trim().slice(0,40),text:''});else{if(!cur){if(!l.trim())continue;out.push(cur={name,text:''})}cur.text+=l+'\n'}}return out.map(p=>({id:slug(p.name),name:p.name,text:p.text.trim()})).filter(p=>parse(p.text).some(g=>g.words.length>1))}
+const lines=t=>parse(t).map(g=>g.name+': '+g.words.join(', ')).join('\n');
+function parse(t){
+  const out=[];let cur=null,gap=true;
+  const words=s=>s.split(/[,;\t•|]+/).map(w=>w.trim().replace(/[.]$/,'')).filter(Boolean);
+  const start=n=>{n=n.trim();cur=out.find(g=>key(g.name)===key(n));if(!cur)out.push(cur={name:n,words:[]})};
+  const put=a=>a.forEach(w=>{w=w.slice(0,40);if(!cur.words.some(x=>key(x)===key(w)))cur.words.push(w)});
+  for(let l of String(t).split(/\r?\n/)){
+    l=l.replace(/\*\*|^#+/g,'').replace(/^\s*(?:[-*•]|\d+[.)])\s*/,'').trim();
+    if(!l){gap=true;continue}
+    const m=l.match(/^([^:]{1,60}):\s*(.*)$/);
+    if(m){start(m[1]);put(words(m[2]))}
+    else if(/[,;\t|]/.test(l)){if(!cur||cur.words.length)start('Group '+(out.length+1));put(words(l))}
+    else if(gap&&(!cur||cur.words.length))start(l);
+    else put([l]);
+    gap=false;
+  }
+  return out;
+}
+let STARTERS=readFile(load('shared',BUILTIN),'Topic'),saved=load('sets',{});
+const packs=()=>{const m=new Map(STARTERS.map(p=>[p.id,p]));for(const id in saved){const p=saved[id];if(p.hidden)m.delete(id);else m.set(id,{id,name:String(p.name||'Topic'),text:String(p.text||'')})}return[...m.values()]};
+function change(id,v){if(v)saved[id]=v;else delete saved[id];keep('sets',saved);drawPacks()}
+function where(){$('where').textContent='Topics you make are saved on this device. Save a file now and then as a backup, or to move them to another device.'}
+async function connect(){
+  try{const r=await fetch('topics.txt');if(r.ok){const t=await r.text(),n=readFile(t,'Topic');if(n.length){STARTERS=n;keep('shared',t);drawPacks()}}}catch{}
+  try{navigator.storage?.persist?.()}catch{}
+  if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+
+// ---------- settings ----------
+const LEVELS={Lots:{names:true,colour:true,auto:true},Some:{names:true,colour:false,auto:false},Solo:{names:false,colour:false,auto:false}};
+const TOGS=[['names','Show the group names'],['colour','Matching bubbles share a colour'],['auto','Glow a pair after a little while'],['hint','Show the Hint button'],['speak','Read words out loud'],['sound','Pops and plops'],['buzz','Buzz on each pop, if this device can'],['drift','Bubbles drift about']];
+const SLIDES=[['groups','Groups in each bath',2,8,1],['max','Bubbles on screen at once',4,18,1],['cap','Most words in one group',2,12,1],['pitch','Sound pitch',.5,2,.1]];
+const S={...LEVELS.Some,hint:true,speak:false,sound:true,buzz:true,drift:true,groups:4,max:10,cap:7,pitch:1,off:['animals','shapes','numbers','measuring','solids-liquids-and-gases','human-body','our-world','types-of-word','musical-instruments'],...load('set',{})};
+const saveS=()=>keep('set',S);
+function drawSet(){
+  $('help').replaceChildren(...Object.keys(LEVELS).map(n=>{const b=el('button','',n==='Solo'?'On my own':n==='Lots'?'Lots':'A bit');b.setAttribute('aria-pressed',Object.entries(LEVELS[n]).every(([k,v])=>S[k]===v));b.onclick=()=>{Object.assign(S,LEVELS[n]);saveS();drawSet();apply()};return b}));
+  $('togs').replaceChildren(...TOGS.map(([k,t])=>{const l=el('label','tog'),c=el('input');c.type='checkbox';c.id='s-'+k;c.checked=S[k];c.onchange=()=>{S[k]=c.checked;saveS();drawSet();$('s-'+k).focus();apply();if(k==='speak'&&S.speak)speak('Hello')};l.append(c,t);return l}));
+  $('slides').replaceChildren(...SLIDES.map(([k,t,a,b,st])=>{const f=el('div','f'),l=el('label'),i=el('input');const nm=()=>l.textContent=k==='pitch'?t+': '+(S[k]<.9?'low':S[k]>1.1?'high':'middle'):t+': '+S[k];i.type='range';i.id=l.htmlFor='s-'+k;i.min=a;i.max=b;i.step=st;i.value=S[k];nm();i.oninput=()=>{S[k]=+i.value;saveS();nm()};if(k==='pitch')i.onchange=()=>snd.pop();f.append(l,i);return f}));
+}
+function apply(){$('b-hint').hidden=!S.hint;drawShelf();B.forEach(paint);idle()}
+
+// ---------- sound ----------
+let ac,hiss;
+// Play even when a phone's silent switch is on, where the browser allows it.
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
+// Phones only let sound start from a finished touch, so wake it on every one.
+function wake(){if(!S.sound)return;try{ac??=new(window.AudioContext||webkitAudioContext)();if(ac.state!=='running'){ac.resume();const n=ac.createBufferSource();n.buffer=ac.createBuffer(1,1,22050);n.connect(ac.destination);n.start()}}catch{}}
+for(const t of['touchend','pointerup','click','keydown'])addEventListener(t,wake,{capture:true,passive:true});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ac&&ac.state!=='running'){try{ac.close()}catch{}ac=null;hiss=null}});
+function tone(f,f2,d,w=0,type='sine',v=.16){if(!S.sound)return;try{ac??=new(window.AudioContext||webkitAudioContext)();if(ac.state!=='running')ac.resume();const t=ac.currentTime+w,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f*S.pitch,t);o.frequency.exponentialRampToValueAtTime(f2*S.pitch,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch{}}
+function snap(w,v){if(!S.sound||!ac)return;try{if(!hiss){hiss=ac.createBuffer(1,ac.sampleRate*.03|0,ac.sampleRate);const d=hiss.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)**4}const n=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();n.buffer=hiss;f.type='bandpass';f.frequency.value=2400*S.pitch;f.Q.value=.8;g.gain.value=v;n.connect(f).connect(g).connect(ac.destination);n.start(ac.currentTime+w)}catch{}}
+const blip=(w,f,v=.34)=>{tone(f,f*3.4,.06,w,'sine',v);snap(w,v*1.3)};
+const snd={join:n=>{tone(170+n*35,520+n*80,.09,0,'sine',.3);snap(.03,.12)},soft:()=>tone(210,150,.2,0,'sine',.09),pop(n=3){tone(130,55,.13,0,'sine',.35);for(let i=0;i<Math.min(n,8);i++)blip(i*.075,330+i*45+Math.random()*50)},end:()=>[523,659,784,1047].forEach((f,i)=>tone(f,f,.4,.75+i*.12,'triangle',.12)),quack(){tone(520,330,.13,0,'sawtooth',.06);tone(480,290,.16,.17,'sawtooth',.06)}};
+// Android phones vibrate; recent iPhones give a tick when a switch flips.
+const tick=el('label'),sw=el('input');sw.type='checkbox';sw.setAttribute('switch','');sw.tabIndex=-1;tick.append(sw);tick.setAttribute('aria-hidden','true');tick.style.cssText='position:fixed;left:-99px;top:0;opacity:0;pointer-events:none';document.body.append(tick);
+function buzz(n){if(!S.buzz)return;try{if(navigator.vibrate){navigator.vibrate(Array.from({length:Math.min(n,8)*2-1},(_,i)=>i%2?50:25));return}for(let i=0;i<Math.min(n,8);i++)i?setTimeout(()=>tick.click(),i*75):tick.click()}catch{}}
+function speak(t){if(!S.speak||!window.speechSynthesis)return;try{t=t.replace(/\p{Extended_Pictographic}|\uFE0F|\u200D/gu,'').trim()||t;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';const v=speechSynthesis.getVoices().find(v=>/en[-_]GB/.test(v.lang));if(v)u.voice=v;u.rate=.95;speechSynthesis.speak(u)}catch{}}
+
+// ---------- game ----------
+let G=null,B=[],sel=null,uid=0,timer,last=[],W=0,H=0,grab=null,z=1;
+const board=$('board');
+const cands=ws=>{const k=ws.map(key);if(new Set(k).size<k.length)return[];return G.groups.filter(g=>!g.done&&k.every(w=>g.keys.includes(w)))};
+const fits=(a,b)=>cands([...a.words,...b.words]).length>0;
+const pair=()=>{for(const a of mix(B))for(const b of B)if(a!==b&&fits(a,b))return[a,b];return null};
+function newGame(first){
+  let pool=packs().filter(p=>!S.off.includes(p.id)).flatMap(p=>parse(p.text)).filter(g=>g.words.length>1);
+  clear();$('end').hidden=true;
+  if(!pool.length){G=null;drawShelf();say('Pick a topic','Tick one in Topics to fill the bath');return}
+  pool=mix(pool).sort((a,b)=>last.includes(a.name)-last.includes(b.name));
+  if(first){const f=['Weekend','Rocky planets','Bikini Bottom friends','Mario power-ups'];const s=pool.filter(g=>f.includes(g.name));if(s.length===4&&S.groups===4)pool=s}
+  const pick=pool.slice(0,S.groups);last=pick.map(g=>g.name);
+  const shared=w=>pick.filter(g=>g.words.some(x=>key(x)===key(w))).length>1;
+  G={groups:pick.map((g,i)=>{const w=mix(g.words).sort((a,b)=>shared(b)-shared(a)).slice(0,Math.max(2,S.cap));return{name:g.name,words:w,keys:w.map(key),tint:TINT[i%TINT.length],done:false}}),rest:[]};
+  G.rest=mix(G.groups.flatMap(g=>g.words));
+  fill();drawShelf();idle();
+}
+function clear(){B.forEach(b=>b.el.remove());B=[];sel=null;grab=null}
+function make(words,x,y){
+  const b={id:++uid,words,x:x??40+Math.random()*Math.max(1,W-80),y:y??H*.3+Math.random()*H*.6,vx:0,vy:0,r:20,t:Math.random()*9,el:el('button','bub in')};
+  b.el.append(el('i'));b.el.onpointerdown=e=>down(e,b);b.el.onclick=e=>{if(e.detail===0)tap(b)};
+  board.insertBefore(b.el,$('say'));B.push(b);paint(b);return b;
+}
+function paint(b){
+  if(!G)return;const i=b.el.firstChild,c=cands(b.words);
+  i.replaceChildren(...b.words.map(w=>el('span','',w)));b.el.setAttribute('aria-label',b.words.join(', '));
+  i.style.setProperty('--c',S.colour&&c.length===1?c[0].tint:'#f3fcff');b.fit=0;
+}
+function fill(){while(G.rest.length&&B.length<S.max)make([G.rest.pop()]);ensure()}
+function ensure(){
+  while(B.length&&!pair()&&G.rest.length){let i=G.rest.findIndex(w=>B.some(b=>fits(b,{words:[w]})));if(i<0)i=0;make(G.rest.splice(i,1))}
+  if(B.length&&!pair()&&B.some(b=>b.words.length>1)){for(const b of[...B])if(b.words.length>1){const extra=b.words.splice(1);paint(b);extra.forEach(w=>make([w],b.x+Math.random()*30-15,b.y+Math.random()*30-15))}}
+}
+function flash(b,c,ms=450){b.el.classList.remove('in','join','shy');void b.el.offsetWidth;b.el.classList.add(c);setTimeout(()=>b.el.classList.remove(c),ms)}
+function pickUp(b){sel?.el.classList.remove('sel');sel=b;b?.el.classList.add('sel')}
+function tap(b){idle();if(sel===b)return pickUp(null);if(sel){const a=sel;pickUp(null);return meet(a,b)}pickUp(b);speak(b.words.join(', '))}
+function meet(a,b){
+  idle();
+  if(!fits(a,b)){const d=Math.hypot(a.x-b.x,a.y-b.y)||1,ux=(a.x-b.x)/d||1,uy=(a.y-b.y)/d;a.vx+=ux*5;a.vy+=uy*5;b.vx-=ux*3;b.vy-=uy*3;flash(a,'shy');flash(b,'shy');snd.soft();return}
+  b.words=[...b.words,...a.words];a.el.remove();B.splice(B.indexOf(a),1);if(sel===a||sel===b)pickUp(null);
+  const g=cands(b.words).find(g=>g.keys.length===b.words.length);
+  if(!g){paint(b);flash(b,'join');snd.join(b.words.length);buzz(1);ensure();return}
+  g.done=true;paint(b);B.splice(B.indexOf(b),1);b.el.firstChild.style.setProperty('--c',g.tint);b.el.classList.add('pop');setTimeout(()=>b.el.remove(),420);splash(b);snd.pop(b.words.length);buzz(b.words.length);B.forEach(o=>{const dx=o.x-b.x,dy=o.y-b.y,d=Math.hypot(dx,dy)||1,k=Math.max(0,1-d/(b.r*4))*9;o.vx+=dx/d*k;o.vy+=dy/d*k});
+  B.forEach(paint);drawShelf();say(g.name,b.words.join(', '));speak(g.name);
+  if(G.groups.every(g=>g.done)){snd.end();const me=G;setTimeout(()=>{if(G===me)$('end').hidden=false},1500)}else fill();
+}
+function splash(b){for(let i=0;i<10;i++){const d=el('div','drop');d.style.left=b.x-7+'px';d.style.top=b.y-7+'px';board.append(d);requestAnimationFrame(()=>requestAnimationFrame(()=>{const a=i*.628;d.style.transform=`translate(${Math.cos(a)*b.r*1.9}px,${Math.sin(a)*b.r*1.9}px) scale(.4)`;d.style.opacity=0}));setTimeout(()=>d.remove(),750)}}
+let sayT;function say(a,b){const s=$('say');s.children[0].textContent=a;s.children[1].textContent=b;s.classList.add('on');clearTimeout(sayT);sayT=setTimeout(()=>s.classList.remove('on'),3200)}
+function hint(){const p=G&&pair();if(!p)return;B.forEach(b=>b.el.classList.remove('glow'));p.forEach(b=>b.el.classList.add('glow'));setTimeout(()=>p.forEach(b=>b.el.classList.remove('glow')),3500)}
+function idle(){clearTimeout(timer);if(S.auto&&G&&G.groups.some(g=>!g.done))timer=setTimeout(()=>{if(!document.querySelector('dialog[open]'))hint();idle()},12000)}
+function drawShelf(){$('shelf').replaceChildren(...(G?G.groups:[]).map(g=>{const show=g.done||S.names,b=el('button',g.done?'done':show?'':'blank',show?g.name:'');b.style.setProperty('--c',g.tint);if(S.colour&&!g.done&&show)b.style.boxShadow='inset 0 -7px 0 '+g.tint;if(!show)b.setAttribute('aria-label','Hidden group');b.onclick=()=>{if(g.done)say(g.name,g.words.join(', '));if(show)speak(g.name)};return b}))}
+
+// ---------- dragging and drifting ----------
+function near(a){let best=null,m=1;for(const b of B)if(b!==a){const q=Math.hypot(a.x-b.x,a.y-b.y)/((a.r+b.r)*.82);if(q<m){m=q;best=b}}return best}
+function down(e,b){if(grab||e.button)return;const r=board.getBoundingClientRect();grab={b,id:e.pointerId,dx:b.x-(e.clientX-r.left),dy:b.y-(e.clientY-r.top),sx:e.clientX,sy:e.clientY,go:false};b.el.setPointerCapture(e.pointerId);b.el.style.zIndex=++z%800+1}
+board.addEventListener('pointermove',e=>{const g=grab;if(!g||e.pointerId!==g.id)return;if(!g.go&&Math.hypot(e.clientX-g.sx,e.clientY-g.sy)<9)return;g.go=true;const r=board.getBoundingClientRect();g.b.x=e.clientX-r.left+g.dx;g.b.y=e.clientY-r.top+g.dy;const n=near(g.b);if(n!==g.n){g.n?.el.classList.remove('over');n?.el.classList.add('over');g.n=n}});
+function up(e){const g=grab;if(!g||e.pointerId!==g.id)return;grab=null;g.n?.el.classList.remove('over');g.b.vx=g.b.vy=0;if(e.type==='pointercancel')return;if(!g.go)return tap(g.b);pickUp(null);const n=near(g.b);if(n)meet(g.b,n)}
+board.addEventListener('pointerup',up);board.addEventListener('pointercancel',up);
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+function step(){
+  requestAnimationFrame(step);if(!W||!B.length)return;
+  const sum=B.reduce((s,b)=>s+1+.5*(b.words.length-1),0),base=Math.max(32,Math.min(70,Math.sqrt(.4*W*H/(Math.PI*sum)))),held=grab?.go?grab.b:null,move=S.drift&&!calm.matches;
+  for(const b of B){
+    const want=Math.min(base*Math.sqrt(1+.5*(b.words.length-1)),Math.min(W,H)*.42);b.r+=(want-b.r)*.15;
+    if(b===held)continue;
+    if(move){b.t+=.012;b.vx+=Math.cos(b.t*1.3+b.id)*.012;b.vy+=Math.sin(b.t+b.id*2)*.012}
+    b.vx*=.965;b.vy*=.965;b.x+=b.vx;b.y+=b.vy;
+  }
+  for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){const a=B[i],b=B[j];if(a===held||b===held)continue;let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(!d){dx=1;d=1}const o=a.r+b.r+5-d;if(o>0){const k=o*.12/d;a.x-=dx*k;a.y-=dy*k;b.x+=dx*k;b.y+=dy*k}}
+  for(const b of B){
+    b.x=Math.max(b.r+4,Math.min(W-b.r-4,b.x));b.y=Math.max(b.r+4,Math.min(H-b.r-4,b.y));
+    b.el.style.width=b.el.style.height=b.r*2+'px';b.el.style.transform=`translate(${b.x-b.r}px,${b.y-b.r}px)`;
+    if(Math.abs(b.fit-b.r)>1){b.fit=b.r;const long=Math.max(3,...b.words.flatMap(w=>w.split(/\s+/)).map(w=>w.length)),n=b.words.length,lines=n>2?b.words.reduce((s,w)=>s+Math.ceil(w.length/11),0):b.words.reduce((s,w)=>s+w.split(/\s+/).length,0);b.el.firstChild.style.fontSize=Math.max(10,Math.min(21,b.r*1.72/(long*.63),b.r*1.5/(lines*1.12)))+'px'}
+  }
+}
+const size=()=>{W=board.clientWidth;H=board.clientHeight};new ResizeObserver(size).observe(board);
+
+// ---------- topics screen ----------
+let ed=null;
+function drawPacks(){
+  $('packs').replaceChildren(...packs().map(p=>{const r=el('div','pack'),l=el('label'),c=el('input'),t=el('span','',p.name),e=el('button','','Edit');c.type='checkbox';c.id='p-'+p.id;c.checked=!S.off.includes(p.id);c.onchange=()=>{S.off=S.off.filter(x=>x!==p.id);if(!c.checked)S.off.push(p.id);saveS()};t.append(el('small','',parse(p.text).map(g=>g.name).join(', ')));e.setAttribute('aria-label','Edit '+p.name);e.onclick=()=>edit(p);l.append(c,t);r.append(l,e);return r}));
+  $('b-back').hidden=!STARTERS.some(p=>saved[p.id]?.hidden);where();
+}
+function edit(p){ed={id:p.id||null,name:p.name||'',text:p.text||''};$('v-list').hidden=true;$('v-edit').hidden=false;$('h-e').textContent=p.id?'Edit topic':'New topic';$('e-name').value=ed.name;$('e-text').value=ed.text;$('b-del').hidden=!p.id;$('b-del').textContent='Remove topic';$('e-msg').textContent='';preview();$('d-topics').scrollTop=0}
+function list(){ed=null;keep('draft',null);$('v-edit').hidden=true;$('v-list').hidden=false;drawPacks()}
+function preview(){
+  if(ed){ed.name=$('e-name').value;ed.text=$('e-text').value;keep('draft',ed)}
+  const gs=parse($('e-text').value),n={};gs.forEach(g=>g.words.forEach(w=>(n[key(w)]??=[w,0])[1]++));
+  const out=gs.map(g=>{const d=el('div','g');d.append(el('b','',g.name),el('br'),...g.words.map(w=>el('span','',w)));if(g.words.length<2)d.append(el('small','note',' Add '+(g.words.length?'one more word':'two words')+' to use this group'));return d});
+  const both=Object.values(n).filter(x=>x[1]>1).map(x=>x[0]);if(both.length)out.push(el('p','note',both.join(', ')+(both.length>1?' are':' is')+' in more than one group. Either group will count.'));
+  $('prev').replaceChildren(...(out.length?out:[el('p','note','Your groups will appear here as you type.')]));
+  $('gl').replaceChildren(...gs.map(g=>{const o=el('option');o.value=g.name;return o}));
+}
+$('e-name').oninput=$('e-text').oninput=preview;
+$('b-add').onclick=()=>{const w=$('a-w').value.trim(),gs=parse($('e-text').value),n=$('a-g').value.trim()||gs.at(-1)?.name||'Group 1';if(!w)return $('a-w').focus();let g=gs.find(g=>key(g.name)===key(n));if(!g)gs.push(g={name:n,words:[]});if(!g.words.some(x=>key(x)===key(w)))g.words.push(w);$('e-text').value=gs.map(g=>g.name+': '+g.words.join(', ')).join('\n');$('a-w').value='';$('a-w').focus();preview()};
+$('a-w').onkeydown=e=>{if(e.key==='Enter')$('b-add').click()};
+$('b-save').onclick=()=>{const text=$('e-text').value.trim();if(!parse(text).some(g=>g.words.length>1)){$('e-msg').textContent='Add a group with at least two words, then save.';return}const id=ed.id||'t'+Date.now().toString(36)+(Math.random()*1e4|0);S.off=S.off.filter(x=>x!==id);saveS();change(id,{name:$('e-name').value.trim()||parse(text)[0].name,text});list()};
+$('b-del').onclick=()=>{const b=$('b-del');if(b.textContent==='Remove topic'){b.textContent='Tap again to remove';return}const s=STARTERS.some(p=>p.id===ed.id);change(ed.id,s?{hidden:true}:null);list()};
+$('b-back').onclick=()=>STARTERS.forEach(p=>{if(saved[p.id]?.hidden)change(p.id,null)});
+$('b-out').onclick=async()=>{
+  const t=packs().map(p=>'# '+p.name+'\n'+lines(p.text)).join('\n\n')+'\n',f=new File([t],'bubble-bath-topics.txt',{type:'text/plain'});
+  if(navigator.maxTouchPoints>0&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});$('f-msg').textContent='File ready.';return}catch(e){if(e.name==='AbortError')return}}
+  const a=el('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),9000);$('f-msg').textContent='Saved as '+f.name+', usually in Downloads.';
+};
+let clash=[];
+$('b-in').onclick=()=>$('file').click();
+$('file').onchange=async()=>{
+  const f=$('file').files[0];if(!f)return;let ps=[];try{ps=readFile(await f.text(),f.name.replace(/\.\w+$/,''))}catch{}$('file').value='';clash=[];let n=0;
+  for(const p of ps){const old=packs().find(x=>key(x.name)===key(p.name));if(!old){let id=p.id,i=2;while(packs().some(x=>x.id===id))id=p.id+'-'+i++;change(id,{name:p.name,text:p.text});n++}else if(lines(old.text)!==lines(p.text))clash.push([old.id,p])}
+  $('f-ask').hidden=!clash.length;
+  $('f-msg').textContent=!ps.length?'There were no word groups in that file.':(n?n+(n>1?' new topics added. ':' new topic added. '):clash.length?'':'You already have everything in that file.')+(clash.length?'Different lists are already here for: '+clash.map(c=>c[1].name).join(', ')+'.':'');
+};
+$('b-rep').onclick=()=>{clash.forEach(([id,p])=>change(id,{name:p.name,text:p.text}));$('f-ask').hidden=true;$('f-msg').textContent='Updated from the file.'};
+$('b-mine').onclick=()=>{$('f-ask').hidden=true;$('f-msg').textContent='Kept yours.'};
+$('b-copy').onclick=async()=>{try{await navigator.clipboard.writeText($('prompt').textContent);$('b-copy').textContent='Copied'}catch{getSelection().selectAllChildren($('prompt'));$('b-copy').textContent='Selected, now copy it'}setTimeout(()=>$('b-copy').textContent='Copy',2500)};
+$('b-new').onclick=()=>edit(load('draft',null)?.id===null?load('draft',{}):{});$('b-cancel').onclick=list;
+const topics=()=>{if(!ed)list();$('d-topics').showModal()};
+$('b-topics').onclick=$('b-pick').onclick=topics;$('b-set').onclick=()=>{drawSet();$('d-set').showModal()};
+$('b-play').onclick=()=>{$('d-topics').close();newGame()};$('b-fresh').onclick=()=>{$('d-set').close();newGame()};$('b-again').onclick=()=>newGame();
+$('b-test').onclick=()=>{const m=$('t-msg');if(!S.sound&&!S.buzz){m.textContent='Turn on Pops and plops or Buzz above first.';return}snd.pop(4);buzz(4);m.textContent='Testing…';setTimeout(()=>{m.textContent=(!S.sound?'Sound is switched off above.':ac?.state==='running'?'Sound is playing. If you hear nothing, turn the volume up and check silent mode.':'This device is blocking the sound.')+(S.buzz&&!navigator.vibrate?' This browser has no standard buzz, so you may only feel a light tick or nothing.':'')},600)};
+$('b-hint').onclick=()=>{hint();idle()};$('duck').onclick=()=>snd.quack();
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+
+// ---------- start ----------
+const hot=window.claude?.hot;
+function start(d){
+  size();
+  if(d?.G){G=d.G;d.B.forEach(b=>make(b.words,b.x,b.y));drawShelf();if(G.groups.every(g=>g.done))$('end').hidden=false}else newGame(true);
+  if(d?.ed){edit(d.ed);$('d-topics').showModal()}
+  apply();drawPacks();step();connect();
+}
+hot?.snapshot?.(()=>({G,B:B.map(b=>({words:b.words,x:b.x,y:b.y})),ed}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script></body></html>
