@@ -118,7 +118,7 @@ select{width:100%;min-height:46px;padding:8px 12px;font:inherit;color:inherit;bo
 <h3>How much help?</h3><div class="help" id="help"></div><h3>Music</h3><div class="help" id="mus"></div><div id="togs"></div><div id="slides"></div>
 <div id="lockbox" class="f"><h3>Topic lock</h3><p class="note" id="lock-m"></p><button id="b-lock"></button></div>
 <button id="b-test">Test the pop and buzz</button><p class="note" id="t-msg" role="status" style="margin:8px 0 14px"></p>
-<p class="note">These are remembered on this device. Number changes start with the next bath. Version 12.</p>
+<p class="note">These are remembered on this device. Number changes start with the next bath. Version 13.</p>
 <button class="main" id="b-fresh" style="margin-top:14px">Start a new bath</button><div class="tip" id="tip" hidden><p>Bubble Bath is free to use. If it helps, you can say thanks with a small tip.</p><a href="https://buymeacoffee.com/ojmaestro" target="_blank" rel="noopener">Buy me a coffee</a></div><div class="by"><img class="l-light" src="oj-maestro-logo-light.png" alt="OJ Maestro" width="280"><img class="l-dark" src="oj-maestro-logo-dark.png" alt="OJ Maestro" width="280"></div></dialog>
 <script>
 {
@@ -223,10 +223,14 @@ let ac,hiss;
 // Play even when a phone's silent switch is on, where the browser allows it.
 try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
 // Phones only let sound start from a finished touch, so wake it on every one.
-function wake(){if(!S.sound&&S.music==='off')return;try{ac??=new(window.AudioContext||webkitAudioContext)();if(ac.state!=='running'){ac.resume();const n=ac.createBufferSource();n.buffer=ac.createBuffer(1,1,22050);n.connect(ac.destination);n.start()}music()}catch{}}
+// iPhones can leave sound stopped, or claiming to run while its clock stands still. Check after each touch, and start afresh if so.
+let checking=0;
+function renew(){hush();const old=ac;ac=null;hiss=null;try{old?.close()?.catch?.(()=>{})}catch{}}
+function check(){if(checking||!ac)return;const a=ac,t=a.currentTime;checking=setTimeout(()=>{checking=0;if(a!==ac||document.hidden)return;if(a.state!=='running'||a.currentTime===t){renew();wake(true)}},400)}
+function wake(again){if(!S.sound&&S.music==='off')return;try{ac??=new(window.AudioContext||webkitAudioContext)();if(ac.state!=='running'){ac.resume()?.catch?.(()=>{});const n=ac.createBufferSource();n.buffer=ac.createBuffer(1,1,22050);n.connect(ac.destination);n.start()}music();if(again!==true)check()}catch{}}
 for(const t of['touchend','pointerup','click','keydown'])addEventListener(t,wake,{capture:true,passive:true});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)hush();else if(ac?.state==='running')music();if(!document.hidden&&ac&&ac.state!=='running'){try{ac.close()}catch{}ac=null;hiss=null}});
-function tone(f,f2,d,w=0,type='sine',v=.16){if(!S.sound)return;try{ac??=new(window.AudioContext||webkitAudioContext)();if(ac.state!=='running')ac.resume();const t=ac.currentTime+w,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f*S.pitch,t);o.frequency.exponentialRampToValueAtTime(f2*S.pitch,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch{}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hush();else if(ac?.state==='running')music();if(!document.hidden&&ac){if(ac.state!=='running')renew();else check()}});
+function tone(f,f2,d,w=0,type='sine',v=.16){if(!S.sound)return;try{ac??=new(window.AudioContext||webkitAudioContext)();if(ac.state!=='running')ac.resume()?.catch?.(()=>{});const t=ac.currentTime+w,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f*S.pitch,t);o.frequency.exponentialRampToValueAtTime(f2*S.pitch,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch{}}
 function snap(w,v,hz=2400){if(!S.sound||!ac)return;try{if(!hiss){hiss=ac.createBuffer(1,ac.sampleRate*.03|0,ac.sampleRate);const d=hiss.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)**4}const n=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();n.buffer=hiss;f.type='bandpass';f.frequency.value=hz*S.pitch;f.Q.value=.8;g.gain.value=v;n.connect(f).connect(g).connect(ac.destination);n.start(ac.currentTime+w)}catch{}}
 const blip=(w,f,v=.34)=>{tone(f,f*3.4,.06,w,'sine',v);snap(w,v*1.3)};
 const snd={join:n=>{tone(230,85,.14,0,'triangle',.5);snap(0,.45);tone(170+n*35,520+n*80,.1,.05,'sine',.38);snap(.06,.2)},soft:()=>tone(210,150,.2,0,'sine',.09),pop(n=3){tone(130,55,.13,0,'sine',.3);snap(0,.8,1500);let t=0;for(let i=0;i<Math.min(n,8);i++){blip(t,300+Math.random()*260,.26+Math.random()*.14);t+=.045+Math.random()*.05}for(let i=0;i<12;i++)snap(.06+Math.random()*.4,.03+Math.random()*.07,3500+Math.random()*4000)},end:()=>[523,659,784,1047].forEach((f,i)=>tone(f,f,.4,.75+i*.12,'triangle',.12)),quack(){tone(520,330,.13,0,'sawtooth',.06);tone(480,290,.16,.17,'sawtooth',.06)}};
