@@ -118,7 +118,7 @@ select{width:100%;min-height:46px;padding:8px 12px;font:inherit;color:inherit;bo
 <h3>How much help?</h3><div class="help" id="help"></div><h3>Music</h3><div class="help" id="mus"></div><div id="togs"></div><div id="slides"></div>
 <div id="lockbox" class="f"><h3>Topic lock</h3><p class="note" id="lock-m"></p><button id="b-lock"></button></div>
 <button id="b-test">Test the pop and buzz</button><p class="note" id="t-msg" role="status" style="margin:8px 0 14px"></p>
-<p class="note">These are remembered on this device. Number changes start with the next bath. Version 11.</p>
+<p class="note">These are remembered on this device. Number changes start with the next bath. Version 12.</p>
 <button class="main" id="b-fresh" style="margin-top:14px">Start a new bath</button><div class="tip" id="tip" hidden><p>Bubble Bath is free to use. If it helps, you can say thanks with a small tip.</p><a href="https://buymeacoffee.com/ojmaestro" target="_blank" rel="noopener">Buy me a coffee</a></div><div class="by"><img class="l-light" src="oj-maestro-logo-light.png" alt="OJ Maestro" width="280"><img class="l-dark" src="oj-maestro-logo-dark.png" alt="OJ Maestro" width="280"></div></dialog>
 <script>
 {
@@ -188,7 +188,7 @@ const pack64=t=>btoa(String.fromCharCode(...new TextEncoder().encode(t))).replac
 const open64=t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)));
 const OWN=(()=>{const m=location.hash.match(/^#own=([\w-]+)$/);if(!m)return null;try{return readFile(open64(m[1]).slice(0,6000),'Class words')}catch{return[]}})();
 const INCLASS=!!(CLASS.length||OWN);
-const STARTON=['days-and-months','space','spongebob','mario'];
+const STARTON=['days-and-months','space','spongebob','mario','quiz-shows'];
 const ticked=p=>p.cat==='own'||!p.cat||STARTON.includes(p.id)?!S.off.includes(p.id):S.on.includes(p.id);
 const tickTo=(p,v)=>{S.on=S.on.filter(x=>x!==p.id);S.off=S.off.filter(x=>x!==p.id);S[v?'on':'off'].push(p.id)};
 const playing=()=>INCLASS?[...STARTERS.filter(p=>CLASS.includes(p.id)),...(OWN&&!rude(OWN).length?OWN:[])]:packs().filter(ticked);

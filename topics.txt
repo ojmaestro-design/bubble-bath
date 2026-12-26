@@ -18,6 +18,19 @@ Mario power-ups: Super Mushroom, Fire Flower, Super Star, Ice Flower
 Mario heroes: Mario, Luigi, Peach, Toad
 Mario baddies: Bowser, Goomba, Boo, Koopa Troopa
 
+# Quiz shows | Fun
+Blockbusters: Bob Holness, Hexagons, Gold Run, Can I have a P please
+Catchphrase: Mr Chips, Say what you see, Roy Walker, Stephen Mulhern
+Countdown: Conundrum, Vowel, Consonant, Numbers round
+The Wheel: Michael McIntyre, Celebrity experts, Giant wheel
+Family Fortunes: Our survey said, Big Money, Les Dennis, Vernon Kay
+Family Feud: Steve Harvey, Fast Money, Face-off
+The Chase: Bradley Walsh, The Beast, Cash Builder, Final Chase
+Bullseye: Jim Bowen, Bully, Darts, Speedboat
+Tipping Point: Ben Shephard, Counters, Drop zone, Jackpot counter
+Who Wants to Be a Millionaire: Phone a friend, Fifty-fifty, Ask the audience, Chris Tarrant
+Pointless: Alexander Armstrong, Richard Osman, Head to head, Pointless answer
+
 # Animals | KS2 Science
 Mammals: Dog, Whale, Bat, Elephant
 Birds: Robin, Owl, Penguin, Duck
