@@ -78,7 +78,8 @@ input[type=range]{width:100%;height:44px;accent-color:#d6336c}
 input[type=text],input[type=password],textarea{width:100%;padding:10px 14px;border:2px solid var(--ink);border-radius:14px;background:var(--box);font-size:17px}
 textarea{min-height:190px;resize:vertical}
 .f{display:grid;gap:6px;margin:16px 0}
-summary{padding:14px 0;cursor:pointer;font-weight:600;font-size:19px}
+select{width:100%;min-height:46px;padding:8px 12px;font:inherit;color:inherit;border:2px solid var(--ink);border-radius:14px;background:var(--box)}
+.subj{margin-top:18px}
 #c-link{overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
 .g{padding:8px 0}.g b{font-weight:600}.g span{display:inline-block;margin:3px 5px 3px 0;padding:2px 12px;border-radius:14px;background:var(--soft)}
 .help{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 14px}.help button{padding:8px 4px;height:auto}.help [aria-pressed=true]{background:var(--sun);color:var(--dark);font-weight:600}
@@ -87,7 +88,8 @@ summary{padding:14px 0;cursor:pointer;font-weight:600;font-size:19px}
 </style>
 <dialog id="d-topics" aria-labelledby="h-t">
 <div id="v-list"><div class="top"><h2 id="h-t">Topics</h2><button data-close>Close</button></div>
-<p>Ticked topics get mixed together in the bath.</p><div id="packs"></div><details id="c-d"><summary id="c-n">Class topics</summary><div id="cpacks"></div></details>
+<p>Ticked topics get mixed together in the bath.</p><div class="add" style="margin-top:14px"><div><label for="cat">Topics for</label><select id="cat"></select></div><div id="sub-f"><label for="sub">Subject</label><select id="sub"></select></div></div>
+<p class="note" id="t-on" style="margin-top:12px"></p><button id="b-none" style="margin-top:8px">Untick all</button><div id="packs"></div>
 <div class="row" style="margin-top:16px"><button class="main" id="b-play">Play these</button><button id="b-new">Make a new topic</button><button id="b-back" hidden>Bring back starter topics</button></div>
 <h3 style="margin-top:22px">Class link</h3><p class="note" id="c-msg"></p><p class="note" id="c-link"></p><button id="b-link" style="margin-top:8px">Copy class link</button>
 <h3 style="margin-top:22px">Topics file</h3><div class="row" style="margin-top:8px"><button id="b-out">Save topics to a file</button><button id="b-in">Load topics from a file</button><input type="file" id="file" accept=".txt,text/plain" hidden></div>
@@ -108,7 +110,7 @@ summary{padding:14px 0;cursor:pointer;font-weight:600;font-size:19px}
 <h3>How much help?</h3><div class="help" id="help"></div><div id="togs"></div><div id="slides"></div>
 <div id="lockbox" class="f"><h3>Topic lock</h3><p class="note" id="lock-m"></p><button id="b-lock"></button></div>
 <button id="b-test">Test the pop and buzz</button><p class="note" id="t-msg" role="status" style="margin:8px 0 14px"></p>
-<p class="note">These are remembered on this device. Number changes start with the next bath. Version 7.</p>
+<p class="note">These are remembered on this device. Number changes start with the next bath. Version 8.</p>
 <button class="main" id="b-fresh" style="margin-top:14px">Start a new bath</button></dialog>
 <script>
 {
@@ -121,13 +123,20 @@ const TINT=['#ffe08a','#a9e5ff','#cdf2a8','#e3caff','#ffc9a3','#a8f0de','#ffc2dd
 // The full list is in topics.txt. These four are here so the first game starts at once.
 const BUILTIN='# Days and months\nWeekdays: Monday, Tuesday, Wednesday, Thursday, Friday\nWeekend: Saturday, Sunday\n# Space\nRocky planets: Mercury, Venus, Earth, Mars\nGiant planets: Jupiter, Saturn, Uranus, Neptune\n# SpongeBob\nBikini Bottom friends: SpongeBob, Patrick, Squidward, Sandy\n# Mario\nMario power-ups: Super Mushroom, Fire Flower, Super Star, Ice Flower';
 const slug=n=>key(n).replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'')||'topic';
-function readFile(t,name){const out=[];let cur;for(const l of String(t).replace(/^\uFEFF/,'').split(/\r?\n/)){const m=l.match(/^#\s+(.+)/);if(m)out.push(cur={name:m[1].trim().slice(0,40),text:''});else{if(!cur){if(!l.trim())continue;out.push(cur={name,text:''})}cur.text+=l+'\n'}}return out.map(p=>{const cls=/^class:/i.test(p.name),name=p.name.replace(/^class:\s*/i,'')||'Topic';return{id:slug(name),name,text:p.text.trim(),cls}}).filter(p=>parse(p.text).some(g=>g.words.length>1))}
+function readFile(t,name){const out=[];let cur;for(const l of String(t).replace(/^\uFEFF/,'').split(/\r?\n/)){const m=l.match(/^#\s+(.+)/);if(m)out.push(cur={name:m[1].trim().slice(0,120),text:''});else{if(!cur){if(!l.trim())continue;out.push(cur={name,text:''})}cur.text+=l+'\n'}}return out.map(p=>{const[n,where='',year='']=p.name.split('|').map(x=>x.trim()),name=n.slice(0,40)||'Topic',w=where.match(/^(KS2|KS3|GCSE|Fun)\b\s*(.*)/i);return{id:slug(name),name,text:p.text.trim(),cat:w?w[1].replace(/^ks/i,'KS').replace(/^gcse/i,'GCSE').replace(/^fun/i,'Fun'):'',sub:w?.[2]||'',year}}).filter(p=>parse(p.text).some(g=>g.words.length>1))}
 // ---------- class link and lock ----------
 function showLink(){
-  const on=packs().filter(ticked),ok=on.filter(p=>STARTERS.some(x=>x.id===p.id)),own=on.filter(p=>!ok.includes(p)||saved[p.id]);
-  $('c-link').textContent=ok.length?location.origin+location.pathname+'?class='+ok.map(p=>p.id).join(','):'';$('b-link').hidden=!ok.length;
-  $('c-msg').textContent=(ok.length?'Plays only: '+ok.map(p=>p.name).join(', ')+'. Tick or untick topics above to change it.':'Tick a topic above to make a link.')+(own.length?' Your own words on this device are not included for: '+own.map(p=>p.name).join(', ')+'.':'');
+  const all=packs(),on=all.filter(ticked),ok=on.filter(p=>!saved[p.id]&&STARTERS.some(x=>x.id===p.id)),own=on.filter(p=>!ok.includes(p)),bad=rude(own);
+  $('t-on').textContent=on.length?'Ticked now: '+on.map(p=>p.name).join(', ')+'.':'Nothing is ticked yet.';$('b-none').hidden=!on.length;
+  const words=own.map(p=>'# '+p.name.replace(/\|/g,' ')+'\n'+lines(p.text)).join('\n'),long=words.length>5000,good=on.length&&!bad.length&&!long;
+  $('c-link').textContent=good?location.origin+location.pathname+(ok.length?'?class='+ok.map(p=>p.id).join(','):'')+(own.length?'#own='+pack64(words):''):'';$('b-link').hidden=!good;
+  $('c-msg').textContent=!on.length?'Tick a topic above to make a link.':bad.length?'Please check these before sharing: '+bad.join(', ')+'. Change them, or untick that topic, to make a link.':long?'That is a lot of words for one link. Untick one of your own topics.':'Students can play these topics but not add to them: '+on.map(p=>p.name).join(', ')+'.'+(own.length?' Your own words are inside the link, so make a new link if you change them, and leave out anything private.':'');
 }
+// Catches the obvious ones only: it misses clever spellings, and people still need to read what they share.
+const turn=t=>t.replace(/[a-z]/g,c=>String.fromCharCode((c.charCodeAt(0)-84)%26+97)).split(' ');
+const PART=turn('shpx zbgureshpx obyybpx jnaxre fuvgurnq ohyyfuvg avttre snttbg cnxv'),WHOLE=turn('fuvg fuvgr fuvggl penc cvff cvffrq gjng phag phagf jnax nefr nefrubyr nffubyr onfgneq onfgneqf ovgpu ovgpurf ohttre fyhg fyhgf juber juberf fynt fyntf cevpx cevpxf qvpx qvpxf qvpxurnq xabo xabournq oryyraq gbffre cravf intvan obbof jvyyl cbea frk frkl ahqr encr encvfg avttn snt sntf qlxr genaal fcnfgvp ergneq ergneqrq zbat puvax fcvp xvxr pbba tlccb zvatr snaal wvmm phz qvyqb zvys abapr cnrqb crqb');
+const plain=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[0134578@$!]/g,c=>({0:'o',1:'i',3:'e',4:'a',5:'s',7:'t',8:'b','@':'a',$:'s','!':'i'})[c]);
+function rude(ps){const bad=[];for(const p of ps)for(const w of[p.name,...parse(p.text).flatMap(g=>[g.name,...g.words])]){const q=plain(w),j=q.replace(/[^a-z]/g,''),ws=q.split(/[^a-z]+/),one=j.replace(/(.)\1+/g,'$1');if(PART.some(x=>j.includes(x)||one.includes(x.replace(/(.)\1+/g,'$1')))||WHOLE.some(x=>ws.includes(x)||j===x||(j.length>x.length&&one===x)))bad.push(w)}return[...new Set(bad)]}
 let open=false,then=null,pinMode='';
 const digest=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('bubble-bath:'+t)))].map(x=>x.toString(16).padStart(2,'0')).join('');
 function guard(f){if(!load('pin',null)||open)return f();askPin('open',f)}
@@ -158,17 +167,27 @@ function parse(t){
   }
   return out;
 }
-let STARTERS=readFile(load('shared',BUILTIN),'Topic'),saved=load('sets',{});
-const packs=()=>{const m=new Map(STARTERS.map(p=>[p.id,p]));for(const id in saved){const p=saved[id];if(p.hidden)m.delete(id);else m.set(id,{id,name:String(p.name||'Topic'),text:String(p.text||''),cls:!!(p.cls??m.get(id)?.cls)})}return[...m.values()]};
+const Q=new URLSearchParams(location.search),SCHOOL=Q.has('teachers');
+const trim=a=>SCHOOL?a.filter(p=>p.cat!=='Fun'&&!['spongebob','mario'].includes(p.id)):a;
+let STARTERS=trim(readFile(load('shared',BUILTIN),'Topic')),saved=load('sets',{});
+const packs=()=>{const m=new Map(STARTERS.map(p=>[p.id,p]));for(const id in saved){const p=saved[id];if(p.hidden)m.delete(id);else{const b=m.get(id);m.set(id,{id,name:String(p.name||'Topic'),text:String(p.text||''),cat:b?b.cat:'own',sub:b?.sub||'',year:b?.year||''})}}return[...m.values()]};
 // A class link looks like ?class=networks,data. It plays only those topics, taken from topics.txt, with no way to add or edit.
-const CLASS=(new URLSearchParams(location.search).get('class')||'').split(',').map(slug).filter(x=>x!=='topic');
-const ticked=p=>p.cls?S.on.includes(p.id):!S.off.includes(p.id);
-const playing=()=>CLASS.length?STARTERS.filter(p=>CLASS.includes(p.id)):packs().filter(ticked);
+const CLASS=(Q.get('class')||'').split(',').map(slug).filter(x=>x!=='topic');
+// A teacher's own words travel inside the link, after the #, and are checked again when it is opened.
+const pack64=t=>btoa(String.fromCharCode(...new TextEncoder().encode(t))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const open64=t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)));
+const OWN=(()=>{const m=location.hash.match(/^#own=([\w-]+)$/);if(!m)return null;try{return readFile(open64(m[1]).slice(0,6000),'Class words')}catch{return[]}})();
+const INCLASS=!!(CLASS.length||OWN);
+const STARTON=['days-and-months','space','spongebob','mario'];
+const ticked=p=>p.cat==='own'||!p.cat||STARTON.includes(p.id)?!S.off.includes(p.id):S.on.includes(p.id);
+const tickTo=(p,v)=>{S.on=S.on.filter(x=>x!==p.id);S.off=S.off.filter(x=>x!==p.id);S[v?'on':'off'].push(p.id)};
+const playing=()=>INCLASS?[...STARTERS.filter(p=>CLASS.includes(p.id)),...(OWN&&!rude(OWN).length?OWN:[])]:packs().filter(ticked);
+addEventListener('hashchange',()=>{if(INCLASS||/^#own=/.test(location.hash))location.reload()});
 function change(id,v){if(v)saved[id]=v;else delete saved[id];keep('sets',saved);drawPacks()}
 function where(){$('where').textContent='Topics you make are saved on this device. Save a file now and then as a backup, or to move them to another device.'}
 async function connect(){
-  try{const r=await fetch('topics.txt');if(r.ok){const t=await r.text(),n=readFile(t,'Topic');if(n.length){STARTERS=n;keep('shared',t);drawPacks()}}}catch{}
-  if(CLASS.length&&!G)newGame();
+  try{const r=await fetch('topics.txt');if(r.ok){const t=await r.text(),n=readFile(t,'Topic');if(n.length){STARTERS=trim(n);keep('shared',t);drawPacks()}}}catch{}
+  if(!G)newGame();
   try{navigator.storage?.persist?.()}catch{}
   if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
@@ -179,6 +198,8 @@ const TOGS=[['names','Show the group names'],['colour','Matching bubbles share a
 const SLIDES=[['groups','Groups in each bath',2,8,1],['max','Bubbles on screen at once',4,18,1],['cap','Most words in one group',2,12,1],['pitch','Sound pitch',.5,2,.1]];
 const S={...LEVELS.Some,hint:true,speak:false,sound:true,buzz:true,drift:true,groups:4,max:10,cap:7,pitch:1,on:[],off:['animals','shapes','numbers','measuring','solids-liquids-and-gases','human-body','our-world','types-of-word','musical-instruments'],...load('set',{})};
 const saveS=()=>keep('set',S);
+// Before version 8, unticked topics were listed in off and everything else counted as ticked.
+if(S.v!==8){for(const x of['animals','shapes','numbers','measuring','solids-liquids-and-gases','human-body','our-world','types-of-word','musical-instruments'])if(!S.off.includes(x)&&!S.on.includes(x))S.on.push(x);S.v=8;saveS()}
 function drawSet(){
   $('help').replaceChildren(...Object.keys(LEVELS).map(n=>{const b=el('button','',n==='Solo'?'On my own':n==='Lots'?'Lots':'A bit');b.setAttribute('aria-pressed',Object.entries(LEVELS[n]).every(([k,v])=>S[k]===v));b.onclick=()=>{Object.assign(S,LEVELS[n]);saveS();drawSet();apply()};return b}));
   $('togs').replaceChildren(...TOGS.map(([k,t])=>{const l=el('label','tog'),c=el('input');c.type='checkbox';c.setAttribute('switch','');c.id='s-'+k;c.checked=S[k];c.onchange=()=>{S[k]=c.checked;saveS();drawSet();$('s-'+k).focus();apply();if(k==='speak'&&S.speak)speak('Hello')};l.append(c,t);return l}));
@@ -215,7 +236,7 @@ const pair=()=>{for(const a of mix(B))for(const b of B)if(a!==b&&fits(a,b))retur
 function newGame(first){
   let pool=playing().flatMap(p=>parse(p.text)).filter(g=>g.words.length>1);
   clear();$('end').hidden=true;
-  if(!pool.length){G=null;drawShelf();CLASS.length?say('Topic not found','Check the class link with your teacher'):say('Pick a topic','Tick one in Topics to fill the bath');return}
+  if(!pool.length){G=null;drawShelf();INCLASS?say('Topic not found','Check the class link with your teacher'):say('Pick a topic','Tick one in Topics to fill the bath');return}
   pool=mix(pool).sort((a,b)=>last.includes(a.name)-last.includes(b.name));
   if(first){const f=['Weekend','Rocky planets','Bikini Bottom friends','Mario power-ups'];const s=pool.filter(g=>f.includes(g.name));if(s.length===4&&S.groups===4)pool=s}
   const pick=pool.slice(0,S.groups);last=pick.map(g=>g.name);
@@ -292,9 +313,16 @@ const size=()=>{W=board.clientWidth;H=board.clientHeight};new ResizeObserver(siz
 
 // ---------- topics screen ----------
 let ed=null;
+const CATS=[['KS2','Key Stage 2'],['KS3','Key Stage 3'],['GCSE','GCSE'],['Fun','Just for fun'],['own','My own']];
 function drawPacks(){
-  const row=p=>{const r=el('div','pack'),l=el('label'),c=el('input'),t=el('span','',p.name),e=el('button','','Edit');c.type='checkbox';c.id='p-'+p.id;c.checked=ticked(p);c.onchange=()=>{const k=p.cls?'on':'off';S[k]=S[k].filter(x=>x!==p.id);if(c.checked===!!p.cls)S[k].push(p.id);saveS();showLink()};t.append(el('small','',parse(p.text).map(g=>g.name).join(', ')));e.setAttribute('aria-label','Edit '+p.name);e.onclick=()=>guard(()=>edit(p));l.append(c,t);r.append(l,e);return r};
-  const all=packs(),cl=all.filter(p=>p.cls);$('packs').replaceChildren(...all.filter(p=>!p.cls).map(row));$('cpacks').replaceChildren(...cl.map(row));$('c-n').textContent='Secondary computing and class topics ('+cl.length+')';showLink();
+  const row=p=>{const r=el('div','pack'),l=el('label'),c=el('input'),t=el('span','',p.name),e=el('button','','Edit');c.type='checkbox';c.id='p-'+p.id;c.checked=ticked(p);c.onchange=()=>{tickTo(p,c.checked);saveS();showLink()};t.append(el('small','',(p.year?p.year+'. ':'')+parse(p.text).map(g=>g.name).join(', ')));e.setAttribute('aria-label','Edit '+p.name);e.onclick=()=>guard(()=>edit(p));l.append(c,t);r.append(l,e);return r};
+  const all=packs().map(p=>p.cat?p:{...p,cat:'Fun'}),cats=CATS.filter(([k])=>k==='own'||all.some(p=>p.cat===k));
+  if(!cats.some(([k])=>k===S.cat))S.cat='KS2';
+  $('cat').replaceChildren(...cats.map(([k,n])=>new Option(n,k,false,k===S.cat)));
+  const here=all.filter(p=>p.cat===S.cat),subs=[...new Set(here.map(p=>p.sub).filter(Boolean))].sort(),pick=subs.includes(S.sub)?S.sub:'';
+  $('sub').replaceChildren(new Option('All subjects',''),...subs.map(x=>new Option(x,x,false,x===pick)));$('sub-f').hidden=subs.length<2;
+  const out=[];for(const x of pick?[pick]:subs.length?subs:['']){if(x)out.push(el('h3','subj',x));out.push(...here.filter(p=>p.sub===x).map(row))}
+  $('packs').replaceChildren(...(here.length?out:[el('p','note','Topics you make will show here.')]));showLink();
   $('b-back').hidden=!STARTERS.some(p=>saved[p.id]?.hidden);where();
 }
 function edit(p){ed={id:p.id||null,name:p.name||'',text:p.text||''};$('v-list').hidden=true;$('v-edit').hidden=false;$('h-e').textContent=p.id?'Edit topic':'New topic';$('e-name').value=ed.name;$('e-text').value=ed.text;$('b-del').hidden=!p.id;$('b-del').textContent='Remove topic';$('e-msg').textContent='';preview();$('d-topics').scrollTop=0}
@@ -310,11 +338,11 @@ function preview(){
 $('e-name').oninput=$('e-text').oninput=preview;
 $('b-add').onclick=()=>{const w=$('a-w').value.trim(),gs=parse($('e-text').value),n=$('a-g').value.trim()||gs.at(-1)?.name||'Group 1';if(!w)return $('a-w').focus();let g=gs.find(g=>key(g.name)===key(n));if(!g)gs.push(g={name:n,words:[]});if(!g.words.some(x=>key(x)===key(w)))g.words.push(w);$('e-text').value=gs.map(g=>g.name+': '+g.words.join(', ')).join('\n');$('a-w').value='';$('a-w').focus();preview()};
 $('a-w').onkeydown=e=>{if(e.key==='Enter')$('b-add').click()};
-$('b-save').onclick=()=>{const text=$('e-text').value.trim();if(!parse(text).some(g=>g.words.length>1)){$('e-msg').textContent='Add a group with at least two words, then save.';return}const id=ed.id||'t'+Date.now().toString(36)+(Math.random()*1e4|0);S.off=S.off.filter(x=>x!==id);saveS();change(id,{name:$('e-name').value.trim()||parse(text)[0].name,text});list()};
+$('b-save').onclick=()=>{const text=$('e-text').value.trim();if(!parse(text).some(g=>g.words.length>1)){$('e-msg').textContent='Add a group with at least two words, then save.';return}const id=ed.id||'t'+Date.now().toString(36)+(Math.random()*1e4|0);const mine=!STARTERS.some(p=>p.id===id);tickTo({id},true);if(mine)S.cat='own';saveS();change(id,{name:$('e-name').value.trim()||parse(text)[0].name,text});list()};
 $('b-del').onclick=()=>{const b=$('b-del');if(b.textContent==='Remove topic'){b.textContent='Tap again to remove';return}const s=STARTERS.some(p=>p.id===ed.id);change(ed.id,s?{hidden:true}:null);list()};
 $('b-back').onclick=()=>guard(()=>STARTERS.forEach(p=>{if(saved[p.id]?.hidden)change(p.id,null)}));
 $('b-out').onclick=async()=>{
-  const t=packs().map(p=>'# '+(p.cls?'Class: ':'')+p.name+'\n'+lines(p.text)).join('\n\n')+'\n',f=new File([t],'bubble-bath-topics.txt',{type:'text/plain'});
+  const t=packs().map(p=>'# '+p.name+(p.cat&&p.cat!=='own'?' | '+p.cat+(p.sub?' '+p.sub:'')+(p.year?' | '+p.year:''):'')+'\n'+lines(p.text)).join('\n\n')+'\n',f=new File([t],'bubble-bath-topics.txt',{type:'text/plain'});
   if(navigator.maxTouchPoints>0&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});$('f-msg').textContent='File ready.';return}catch(e){if(e.name==='AbortError')return}}
   const a=el('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),9000);$('f-msg').textContent='Saved as '+f.name+', usually in Downloads.';
 };
@@ -322,13 +350,15 @@ let clash=[];
 $('b-in').onclick=()=>guard(()=>$('file').click());
 $('file').onchange=async()=>{
   const f=$('file').files[0];if(!f)return;let ps=[];try{ps=readFile(await f.text(),f.name.replace(/\.\w+$/,''))}catch{}$('file').value='';clash=[];let n=0;
-  for(const p of ps){const old=packs().find(x=>key(x.name)===key(p.name));if(!old){let id=p.id,i=2;while(packs().some(x=>x.id===id))id=p.id+'-'+i++;change(id,{name:p.name,text:p.text,cls:p.cls});n++}else if(lines(old.text)!==lines(p.text))clash.push([old.id,p])}
+  for(const p of ps){const old=packs().find(x=>key(x.name)===key(p.name));if(!old){let id=p.id,i=2;while(packs().some(x=>x.id===id))id=p.id+'-'+i++;change(id,{name:p.name,text:p.text});n++}else if(lines(old.text)!==lines(p.text))clash.push([old.id,p])}
   $('f-ask').hidden=!clash.length;
   $('f-msg').textContent=!ps.length?'There were no word groups in that file.':(n?n+(n>1?' new topics added. ':' new topic added. '):clash.length?'':'You already have everything in that file.')+(clash.length?'Different lists are already here for: '+clash.map(c=>c[1].name).join(', ')+'.':'');
 };
 $('b-rep').onclick=()=>{clash.forEach(([id,p])=>change(id,{name:p.name,text:p.text}));$('f-ask').hidden=true;$('f-msg').textContent='Updated from the file.'};
 $('b-mine').onclick=()=>{$('f-ask').hidden=true;$('f-msg').textContent='Kept yours.'};
 $('b-copy').onclick=async()=>{try{await navigator.clipboard.writeText($('prompt').textContent);$('b-copy').textContent='Copied'}catch{getSelection().selectAllChildren($('prompt'));$('b-copy').textContent='Selected, now copy it'}setTimeout(()=>$('b-copy').textContent='Copy',2500)};
+$('cat').onchange=()=>{S.cat=$('cat').value;S.sub='';saveS();drawPacks()};$('sub').onchange=()=>{S.sub=$('sub').value;saveS();drawPacks()};
+$('b-none').onclick=()=>{packs().filter(ticked).forEach(p=>tickTo(p,false));saveS();drawPacks()};
 $('b-new').onclick=()=>guard(()=>edit(load('draft',null)?.id===null?load('draft',{}):{}));$('b-cancel').onclick=list;
 const topics=()=>{if(!ed)list();$('d-topics').showModal()};
 $('b-topics').onclick=$('b-pick').onclick=topics;$('b-set').onclick=()=>{drawSet();drawLock();$('d-set').showModal()};
@@ -340,9 +370,10 @@ document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('di
 // ---------- start ----------
 const hot=window.claude?.hot;
 function start(d){
-  if(CLASS.length){$('b-topics').hidden=$('b-pick').hidden=$('lockbox').hidden=true}
+  if(INCLASS||SCHOOL)document.querySelector('link[rel=manifest]')?.remove();
+  if(INCLASS){$('b-topics').hidden=$('b-pick').hidden=$('lockbox').hidden=true}
   size();
-  if(d?.G){G=d.G;d.B.forEach(b=>make(b.words,b.x,b.y));drawShelf();if(G.groups.every(g=>g.done))$('end').hidden=false}else if(!CLASS.length||playing().length===CLASS.length)newGame(true);
+  if(d?.G){G=d.G;d.B.forEach(b=>make(b.words,b.x,b.y));drawShelf();if(G.groups.every(g=>g.done))$('end').hidden=false}else if(!INCLASS&&!SCHOOL||INCLASS&&playing().length===CLASS.length+(OWN?.length||0)&&playing().length)newGame(!SCHOOL);
   if(d?.ed){edit(d.ed);$('d-topics').showModal()}
   apply();drawPacks();step();connect();
 }
