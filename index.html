@@ -102,7 +102,7 @@ select{width:100%;min-height:46px;padding:8px 12px;font:inherit;color:inherit;bo
 <h3 style="margin-top:22px">Topics file</h3><div class="row" style="margin-top:8px"><button id="b-out">Save topics to a file</button><button id="b-in">Load topics from a file</button><input type="file" id="file" accept=".txt,text/plain" hidden></div>
 <p class="note" id="f-msg" role="status" style="margin-top:8px"></p><div class="row" id="f-ask" hidden><button class="main" id="b-rep">Use the ones in the file</button><button id="b-mine">Keep mine</button></div>
 <p class="note" id="where" style="margin-top:14px"></p>
-<div class="tip"><p>Bubble Bath is free to use. If it helps, you can say thanks with a small tip.</p><a href="https://buymeacoffee.com/ojmaestro" target="_blank" rel="noopener">Buy me a coffee</a></div><div class="by"><img class="l-light" src="oj-maestro-logo-light.png" alt="OJ Maestro" width="280"><img class="l-dark" src="oj-maestro-logo-dark.png" alt="OJ Maestro" width="280"></div></div>
+<div class="by"><img class="l-light" src="oj-maestro-logo-light.png" alt="OJ Maestro" width="280"><img class="l-dark" src="oj-maestro-logo-dark.png" alt="OJ Maestro" width="280"></div></div>
 <div id="v-edit" hidden><div class="top"><h2 id="h-e">New topic</h2><button id="b-cancel">Back</button></div>
 <div class="f"><label for="e-name">Topic name</label><input type="text" id="e-name" maxlength="40" autocomplete="off"></div>
 <div class="f"><label for="e-text">Word lists, one group on each line</label><textarea id="e-text" placeholder="Farm animals: cow, pig, sheep, hen&#10;Sea animals: crab, whale, seal"></textarea>
@@ -118,8 +118,8 @@ select{width:100%;min-height:46px;padding:8px 12px;font:inherit;color:inherit;bo
 <h3>How much help?</h3><div class="help" id="help"></div><h3>Music</h3><div class="help" id="mus"></div><div id="togs"></div><div id="slides"></div>
 <div id="lockbox" class="f"><h3>Topic lock</h3><p class="note" id="lock-m"></p><button id="b-lock"></button></div>
 <button id="b-test">Test the pop and buzz</button><p class="note" id="t-msg" role="status" style="margin:8px 0 14px"></p>
-<p class="note">These are remembered on this device. Number changes start with the next bath. Version 9.</p>
-<button class="main" id="b-fresh" style="margin-top:14px">Start a new bath</button><div class="by"><img class="l-light" src="oj-maestro-logo-light.png" alt="OJ Maestro" width="280"><img class="l-dark" src="oj-maestro-logo-dark.png" alt="OJ Maestro" width="280"></div></dialog>
+<p class="note">These are remembered on this device. Number changes start with the next bath. Version 10.</p>
+<button class="main" id="b-fresh" style="margin-top:14px">Start a new bath</button><div class="tip" id="tip" hidden><p>Bubble Bath is free to use. If it helps, you can say thanks with a small tip.</p><a href="https://buymeacoffee.com/ojmaestro" target="_blank" rel="noopener">Buy me a coffee</a></div><div class="by"><img class="l-light" src="oj-maestro-logo-light.png" alt="OJ Maestro" width="280"><img class="l-dark" src="oj-maestro-logo-dark.png" alt="OJ Maestro" width="280"></div></dialog>
 <script>
 {
 const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
@@ -410,6 +410,7 @@ document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('di
 // ---------- start ----------
 const hot=window.claude?.hot;
 function start(d){
+  $('tip').hidden=!SCHOOL||INCLASS; // tip button: teacher link only, never on pupils' links
   if(INCLASS||SCHOOL)document.querySelector('link[rel=manifest]')?.remove();
   if(INCLASS){$('b-topics').hidden=$('b-pick').hidden=$('lockbox').hidden=true}
   size();
