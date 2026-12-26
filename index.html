@@ -118,7 +118,7 @@ select{width:100%;min-height:46px;padding:8px 12px;font:inherit;color:inherit;bo
 <h3>How much help?</h3><div class="help" id="help"></div><h3>Music</h3><div class="help" id="mus"></div><div id="togs"></div><div id="slides"></div>
 <div id="lockbox" class="f"><h3>Topic lock</h3><p class="note" id="lock-m"></p><button id="b-lock"></button></div>
 <button id="b-test">Test the pop and buzz</button><p class="note" id="t-msg" role="status" style="margin:8px 0 14px"></p>
-<p class="note">These are remembered on this device. Number changes start with the next bath. Version 10.</p>
+<p class="note">These are remembered on this device. Number changes start with the next bath. Version 11.</p>
 <button class="main" id="b-fresh" style="margin-top:14px">Start a new bath</button><div class="tip" id="tip" hidden><p>Bubble Bath is free to use. If it helps, you can say thanks with a small tip.</p><a href="https://buymeacoffee.com/ojmaestro" target="_blank" rel="noopener">Buy me a coffee</a></div><div class="by"><img class="l-light" src="oj-maestro-logo-light.png" alt="OJ Maestro" width="280"><img class="l-dark" src="oj-maestro-logo-dark.png" alt="OJ Maestro" width="280"></div></dialog>
 <script>
 {
@@ -133,11 +133,13 @@ const BUILTIN='# Days and months\nWeekdays: Monday, Tuesday, Wednesday, Thursday
 const slug=n=>key(n).replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'')||'topic';
 function readFile(t,name){const out=[];let cur;for(const l of String(t).replace(/^\uFEFF/,'').split(/\r?\n/)){const m=l.match(/^#\s+(.+)/);if(m)out.push(cur={name:m[1].trim().slice(0,120),text:''});else{if(!cur){if(!l.trim())continue;out.push(cur={name,text:''})}cur.text+=l+'\n'}}return out.map(p=>{const[n,where='',year='']=p.name.split('|').map(x=>x.trim()),name=n.slice(0,40)||'Topic',w=where.match(/^(KS2|KS3|GCSE|Fun)\b\s*(.*)/i);return{id:slug(name),name,text:p.text.trim(),cat:w?w[1].replace(/^ks/i,'KS').replace(/^gcse/i,'GCSE').replace(/^fun/i,'Fun'):'',sub:w?.[2]||'',year}}).filter(p=>parse(p.text).some(g=>g.words.length>1))}
 // ---------- class link and lock ----------
+let LINK='';
 function showLink(){
   const all=packs(),on=all.filter(ticked),ok=on.filter(p=>!saved[p.id]&&STARTERS.some(x=>x.id===p.id)),own=on.filter(p=>!ok.includes(p)),bad=rude(own);
   $('t-on').textContent=on.length?'Ticked now: '+on.map(p=>p.name).join(', ')+'.':'Nothing is ticked yet.';$('b-none').hidden=!on.length;
   const words=own.map(p=>'# '+p.name.replace(/\|/g,' ')+'\n'+lines(p.text)).join('\n'),long=words.length>5000,good=on.length&&!bad.length&&!long;
-  $('c-link').textContent=good?location.origin+location.pathname+(ok.length?'?class='+ok.map(p=>p.id).join(','):'')+(own.length?'#own='+pack64(words):''):'';$('b-link').hidden=!good;
+  LINK=good?location.origin+location.pathname+(ok.length?'?class='+ok.map(p=>p.id).join(','):'')+(own.length?'#own='+pack64(words):''):'';
+  $('c-link').textContent=LINK.length>140?'The link is ready to copy. It is a long one, because your words are packed inside it.':LINK;$('b-link').hidden=!good;
   $('c-msg').textContent=!on.length?'Tick a topic above to make a link.':bad.length?'Please check these before sharing: '+bad.join(', ')+'. Change them, or untick that topic, to make a link.':long?'That is a lot of words for one link. Untick one of your own topics.':'Students can play these topics but not add to them: '+on.map(p=>p.name).join(', ')+'.'+(own.length?' Your own words are inside the link, so make a new link if you change them, and leave out anything private.':'');
 }
 // Catches the obvious ones only: it misses clever spellings, and people still need to read what they share.
@@ -156,7 +158,7 @@ $('pin-f').onsubmit=async e=>{e.preventDefault();const v=$('pin').value.trim();
   $('d-pin').close();const f=then;then=null;f?.();drawLock()};
 $('b-lock').onclick=()=>load('pin',null)?askPin('open',()=>{keep('pin',null);open=false;drawLock()}):askPin('set',null);
 $('d-topics').addEventListener('close',()=>open=false);
-$('b-link').onclick=async()=>{try{await navigator.clipboard.writeText($('c-link').textContent);$('b-link').textContent='Copied'}catch{getSelection().selectAllChildren($('c-link'));$('b-link').textContent='Selected, now copy it'}setTimeout(()=>$('b-link').textContent='Copy class link',2500)};
+$('b-link').onclick=async()=>{try{await navigator.clipboard.writeText(LINK);$('b-link').textContent='Copied'}catch{$('c-link').textContent=LINK;getSelection().selectAllChildren($('c-link'));$('b-link').textContent='Selected, now copy it'}setTimeout(()=>$('b-link').textContent='Copy class link',2500)};
 const lines=t=>parse(t).map(g=>g.name+': '+g.words.join(', ')).join('\n');
 function parse(t){
   const out=[];let cur=null,gap=true;
