@@ -57,6 +57,7 @@ header h1{font-size:clamp(24px,6vw,34px);line-height:1.05;margin-right:auto}
 .ring{position:absolute;border:5px solid rgba(255,255,255,.85);border-radius:50%;pointer-events:none;animation:ring .5s ease-out forwards}@keyframes ring{to{transform:scale(1.9);opacity:0;border-width:1px}}
 .bub.shy i{animation:shy .45s}@keyframes shy{30%{transform:translateX(-7px)}65%{transform:translateX(6px)}}
 .hit{position:absolute;inset:0;border-radius:50%;opacity:.8;background:conic-gradient(#ff9ed2,#ffe08a,#9cf0cf,#86d5ff,#bfa2ff,#ff9ed2,#a5f2e4,#8fc4ff,#e2a5ff,#ff9ed2);-webkit-mask:radial-gradient(circle closest-side,transparent 74%,#000 97%);mask:radial-gradient(circle closest-side,transparent 74%,#000 97%);animation:sheen 16s linear infinite;cursor:inherit;-webkit-tap-highlight-color:transparent}.bub.pop i{animation:pop .16s ease-out forwards}.bub.pop .hit{animation:film .24s ease-out forwards}@keyframes pop{35%{transform:scale(1.05);opacity:1}to{transform:scale(1.1);opacity:0}}@keyframes film{30%{transform:scale(1.04);opacity:1}to{transform:scale(1.22);opacity:0}}@keyframes sheen{to{transform:rotate(1turn)}}
+#board[data-decor=space]{background:radial-gradient(circle,#fff 0 1.5px,transparent 2px) 12px 20px/83px 97px,radial-gradient(circle,#ffe9a8 0 2px,transparent 2.6px) 50px 60px/131px 149px,radial-gradient(circle,#b9c2ff 0 1px,transparent 1.6px) 30px 80px/57px 61px,var(--wall)}
 .drop{position:absolute;left:0;top:0;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 35% 30%,#fff,rgba(200,235,255,.85) 60%,rgba(170,140,230,.6))}
 #say{position:absolute;left:50%;top:14px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);padding:12px 22px;border-radius:20px;background:var(--dark);color:#fff;text-align:center;pointer-events:none;opacity:0;transition:opacity .25s;z-index:900}
 #say.on{opacity:1}#say b{display:block;font-size:22px;font-weight:600;color:var(--sun)}
@@ -93,7 +94,8 @@ select{width:100%;min-height:46px;padding:8px 12px;font:inherit;color:inherit;bo
 .subj{margin-top:18px}
 #c-link{overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
 .g{padding:8px 0}.g b{font-weight:600}.g span{display:inline-block;margin:3px 5px 3px 0;padding:2px 12px;border-radius:14px;background:var(--soft)}
-.help{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 14px}.help.two{grid-template-columns:repeat(2,minmax(0,1fr))}.help button{padding:8px 4px;height:auto}.help [aria-pressed=true]{background:var(--sun);color:var(--dark);font-weight:600}
+.help{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 14px}.swatch{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin:8px 0 14px}.swatch button{height:auto;padding:8px 6px;border-radius:16px;font-size:15px;display:grid;justify-items:center;gap:5px}.swatch [aria-pressed=true]{background:var(--sun);color:var(--dark);font-weight:600}.swatch i{width:100%;height:34px;border-radius:10px;border:2px solid #fff}.swatch svg{width:50px;height:46px}
+.help.two{grid-template-columns:repeat(2,minmax(0,1fr))}.help button{padding:8px 4px;height:auto}.help [aria-pressed=true]{background:var(--sun);color:var(--dark);font-weight:600}
 .tog{display:flex;gap:14px;align-items:center;padding:9px 0;cursor:pointer}
 .add{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.add button{grid-column:1/-1}
 </style>
@@ -120,10 +122,10 @@ select{width:100%;min-height:46px;padding:8px 12px;font:inherit;color:inherit;bo
 <dialog id="d-pin" aria-labelledby="h-p"><form id="pin-f"><div class="top"><h2 id="h-p">Topics are locked</h2><button type="button" data-close>Close</button></div>
 <div class="f"><label for="pin" id="pin-l">PIN</label><input type="password" id="pin" inputmode="numeric" autocomplete="off" maxlength="8"></div><button class="main" id="b-pin">OK</button><p class="note" id="pin-m" role="status" style="margin-top:10px"></p></form></dialog>
 <dialog id="d-set" aria-labelledby="h-s"><div class="top"><h2 id="h-s">Settings</h2><button data-close>Close</button></div>
-<h3>How much help?</h3><div class="help" id="help"></div><h3>When the bubbles are popped</h3><div class="help two" id="flow"></div><h3>Celebration</h3><div class="help" id="party"></div><h3>Music</h3><div class="help" id="mus"></div><div id="togs"></div><div id="slides"></div>
+<h3>How much help?</h3><div class="help" id="help"></div><h3>Bathroom</h3><div class="swatch" id="decor"></div><h3>Bath toy</h3><div class="swatch" id="toys"></div><h3>When the bubbles are popped</h3><div class="help two" id="flow"></div><h3>Celebration</h3><div class="help" id="party"></div><h3>Music</h3><div class="help" id="mus"></div><div id="togs"></div><div id="slides"></div>
 <div id="lockbox" class="f"><h3>Topic lock</h3><p class="note" id="lock-m"></p><button id="b-lock"></button></div>
 <button id="b-test">Test the pop and buzz</button><p class="note" id="t-msg" role="status" style="margin:8px 0 14px"></p>
-<p class="note">These are remembered on this device. Number changes start with the next bath. Version 16.</p>
+<p class="note">These are remembered on this device. Number changes start with the next bath. Version 17.</p>
 <button class="main" id="b-fresh" style="margin-top:14px">Start a new bath</button><div class="tip" id="tip" hidden><p>Bubble Bath is free to use. If it helps, you can say thanks with a small tip.</p><a href="https://buymeacoffee.com/ojmaestro" target="_blank" rel="noopener">Buy me a coffee</a></div><div class="by"><img class="l-light" src="oj-maestro-logo-light.png" alt="OJ Maestro" width="280"><img class="l-dark" src="oj-maestro-logo-dark.png" alt="OJ Maestro" width="280"></div></dialog>
 <script>
 {
@@ -212,20 +214,52 @@ async function connect(){
 // ---------- settings ----------
 const LEVELS={Lots:{names:true,colour:true,auto:true},Some:{names:true,colour:false,auto:false},Solo:{names:false,colour:false,auto:false}};
 const TOGS=[['names','Show the group names'],['colour','Matching bubbles share a colour'],['auto','Glow a pair after a little while'],['hint','Show the Hint button'],['speak','Read words out loud'],['sound','Pops and plops'],['buzz','Buzz on joins and pops, if this device can'],['drift','Bubbles drift about']];
-const SLIDES=[['groups','Groups in each bath',2,8,1],['max','Bubbles on screen at once',4,18,1],['cap','Most words in one group',2,12,1],['pitch','Sound pitch',.5,2,.1],['mvol','Music volume',1,10,1]];
-const S={...LEVELS.Some,hint:true,speak:false,sound:true,buzz:true,drift:true,groups:4,max:10,cap:7,pitch:1,music:'off',mvol:5,flow:null,party:'big',on:[],off:['animals','shapes','numbers','measuring','solids-liquids-and-gases','human-body','our-world','types-of-word','musical-instruments'],...load('set',{})};
+const SLIDES=[['every','Celebrate every so many groups',2,10,1],['groups','Groups in each bath',2,8,1],['max','Bubbles on screen at once',4,18,1],['cap','Most words in one group',2,12,1],['pitch','Sound pitch',.5,2,.1],['mvol','Music volume',1,10,1]];
+const S={...LEVELS.Some,hint:true,speak:false,sound:true,buzz:true,drift:true,groups:4,max:10,cap:7,pitch:1,music:'off',mvol:5,flow:null,party:'big',every:5,decor:'pink',toy:'duck',on:[],off:['animals','shapes','numbers','measuring','solids-liquids-and-gases','human-body','our-world','types-of-word','musical-instruments'],...load('set',{})};
 const saveS=()=>keep('set',S);
 // Before version 8, unticked topics were listed in off and everything else counted as ticked.
 if(S.v!==8){for(const x of['animals','shapes','numbers','measuring','solids-liquids-and-gases','human-body','our-world','types-of-word','musical-instruments'])if(!S.off.includes(x)&&!S.on.includes(x))S.on.push(x);S.v=8;saveS()}
 function drawSet(){
   $('help').replaceChildren(...Object.keys(LEVELS).map(n=>{const b=el('button','',n==='Solo'?'On my own':n==='Lots'?'Lots':'A bit');b.setAttribute('aria-pressed',Object.entries(LEVELS[n]).every(([k,v])=>S[k]===v));b.onclick=()=>{Object.assign(S,LEVELS[n]);saveS();drawSet();apply()};return b}));
   const picks=(id,now,list,set)=>$(id).replaceChildren(...list.map(([k,n])=>{const b=el('button','',n);b.setAttribute('aria-pressed',now===k);b.onclick=()=>{set(k);saveS();drawSet()};return b}));
+  const pick2=(id,key,list)=>$(id).replaceChildren(...list.map(([k,n,face])=>{const b=el('button');b.append(face,n);b.setAttribute('aria-pressed',S[key]===k);b.onclick=()=>{S[key]=k;saveS();if(key==='toy'){setToy();wake();snd.toy(1)}else decorate();drawSet()};return b}));
+  pick2('decor','decor',Object.entries(DECOR).map(([k,d])=>{const c=d[night.matches?2:1],i=el('i');i.style.background=`linear-gradient(${c[0]} 58%,${c[4]} 58% 78%,#fff 78%)`;return[k,d[0],i]}));
+  pick2('toys','toy',Object.keys(TOYS).map(k=>{const t=el('span');t.innerHTML=toySvg(k);return[k,TOYS[k].name,t.firstElementChild]}));
   picks('flow',flows(),[[true,'Keep them coming'],[false,'Finish the bath']],v=>{S.flow=v;S.flow&&G?.groups.every(g=>g.done)&&newGame()});
   picks('party',S.party,[['big','Big'],['small','Small'],['off','Off']],v=>S.party=v);
   $('mus').replaceChildren(...[['off','Off'],['calm','Calm'],['bouncy','Bouncy']].map(([k,n])=>{const b=el('button','',n);b.setAttribute('aria-pressed',S.music===k);b.onclick=()=>{S.music=k;saveS();drawSet();wake();music()};return b}));
   $('togs').replaceChildren(...TOGS.map(([k,t])=>{const l=el('label','tog'),c=el('input');c.type='checkbox';c.setAttribute('switch','');c.id='s-'+k;c.checked=S[k];c.onchange=()=>{S[k]=c.checked;saveS();drawSet();$('s-'+k).focus();apply();if(k==='speak'&&S.speak)speak('Hello')};l.append(c,t);return l}));
-  $('slides').replaceChildren(...SLIDES.map(([k,t,a,b,st])=>{const f=el('div','f'),l=el('label'),i=el('input');const nm=()=>l.textContent=k==='pitch'?t+': '+(S[k]<.9?'low':S[k]>1.1?'high':'middle'):t+': '+S[k];i.type='range';i.id=l.htmlFor='s-'+k;i.min=a;i.max=b;i.step=st;i.value=S[k];nm();i.oninput=()=>{S[k]=+i.value;saveS();nm();if(k==='mvol')music()};if(k==='pitch')i.onchange=()=>snd.pop();f.append(l,i);return f}));
+  $('slides').replaceChildren(...SLIDES.filter(x=>x[0]!=='every'||flows()).map(([k,t,a,b,st])=>{const f=el('div','f'),l=el('label'),i=el('input');const nm=()=>l.textContent=k==='pitch'?t+': '+(S[k]<.9?'low':S[k]>1.1?'high':'middle'):t+': '+S[k];i.type='range';i.id=l.htmlFor='s-'+k;i.min=a;i.max=b;i.step=st;i.value=S[k];nm();i.oninput=()=>{S[k]=+i.value;saveS();nm();if(k==='mvol')music()};if(k==='pitch')i.onchange=()=>snd.pop();f.append(l,i);return f}));
 }
+// ---------- bathroom colours and bath toys ----------
+// wall, tile line, panel, soft, water, ink: a day set and a night set
+const DECOR={
+pink:['Pink',['#ffb5c5','#ffcbd6','#fff6f8','#ffdbe3','#22b8c7','#3b0f2e'],['#4b1d42','#5c2a52','#34122d','#5a2850','#12707f','#ffeaf1']],
+blue:['Blue',['#9fd8f5','#b9e4fa','#f3fbff','#cdebfa','#1c8fd1','#0d2b45'],['#123a5c','#1b4a70','#0c2740','#1d4b70','#0f6ca3','#e6f5ff']],
+green:['Green',['#aee6c4','#c6f0d7','#f3fdf7','#cff2dd','#2aa9a0','#0f3527'],['#17493a','#205a48','#0e3027','#215a49','#14756f','#e5fbf0']],
+yellow:['Yellow',['#ffe48a','#ffeeb4','#fffbeb','#ffeeb8','#27aebf','#3f2c05'],['#54430f','#665319','#382c08','#65521b','#12707f','#fff6d8']],
+purple:['Purple',['#d3c2fa','#e1d5fd','#faf7ff','#e6dcfd','#5b8def','#2a1650'],['#3b2a66','#4a3779','#271a47','#4a3878','#2f5aa8','#f1eaff']],
+plain:['Plain',['#dfe3e6','#e9ecee','#fafbfb','#e4e8ea','#8fb3c0','#22292d'],['#343b40','#3e464b','#23292c','#414a50','#45616c','#eef2f4']],
+space:['Space',['#1a1b46','#1a1b46','#12133a','#2c2e6b','#5a3fc0','#eef0ff'],['#1a1b46','#1a1b46','#12133a','#2c2e6b','#5a3fc0','#eef0ff']]};
+const night=matchMedia('(prefers-color-scheme:dark)');
+function decorate(){
+  const k=DECOR[S.decor]?S.decor:'pink',dark=night.matches||k==='space',c=DECOR[k][night.matches?2:1],st=document.documentElement.style;
+  ['wall','line','panel','soft','water','ink'].forEach((n,i)=>st.setProperty('--'+n,c[i]));
+  st.setProperty('--film',dark?'rgba(255,255,255,.7)':'rgba(255,255,255,.5)');st.setProperty('--box',dark?'#0b0b20':'#fff');st.colorScheme=dark?'dark':'light';st.setProperty('--tub',k==='space'?'#cfd2ea':dark?'#d9c9d8':'#fff');
+  document.querySelectorAll('.l-dark').forEach(e=>e.style.display=dark?'inline':'none');document.querySelectorAll('.l-light').forEach(e=>e.style.display=dark?'none':'inline');
+  $('board').dataset.decor=k;document.querySelector('meta[name=theme-color]')?.setAttribute('content',c[0]);
+}
+night.addEventListener?.('change',decorate);
+const eyes=(a,b,y,q=8)=>[a,b].map(x=>`<circle cx="${x}" cy="${y}" r="${q}" fill="#fff"/><circle cx="${x+1}" cy="${y+1}" r="${q/2}" fill="#2a1030"/>`).join('');
+const TOYS={
+duck:{name:'Duck',one:'duckling',many:'ducklings',cheer:'Quack-tastic!',art:$('duck').firstElementChild.innerHTML},
+boat:{name:'Boat',one:'little boat',many:'little boats',cheer:'Full steam ahead!',art:`<rect x="50" y="10" width="16" height="28" rx="3" fill="#ffd23f"/><rect x="50" y="17" width="16" height="7" fill="#2a1030"/><rect x="30" y="34" width="46" height="32" rx="6" fill="#fff"/><rect x="30" y="56" width="46" height="8" fill="#d9e4ee"/><circle cx="43" cy="47" r="6" fill="#2a9fd6"/><circle cx="63" cy="47" r="6" fill="#2a9fd6"/><path d="M6 62h98q-6 30-26 32H32Q12 92 6 62z" fill="#ea4b50"/><path d="M12 78h86q-7 15-20 16H32Q18 93 12 78z" fill="#b92f3a"/><circle cx="42" cy="71" r="4" fill="#2a1030"/><circle cx="66" cy="71" r="4" fill="#2a1030"/><path d="M47 77q7 6 14 0" fill="none" stroke="#2a1030" stroke-width="3" stroke-linecap="round"/>`},
+frog:{name:'Frog',one:'froglet',many:'froglets',cheer:'Hoppy days!',art:`<ellipse cx="22" cy="88" rx="17" ry="7" fill="#46a138"/><ellipse cx="88" cy="88" rx="17" ry="7" fill="#46a138"/><ellipse cx="55" cy="66" rx="41" ry="28" fill="#62c650"/><ellipse cx="55" cy="77" rx="26" ry="16" fill="#d3f3b9"/><circle cx="36" cy="34" r="15" fill="#62c650"/><circle cx="74" cy="34" r="15" fill="#62c650"/>${eyes(36,74,33,9)}<path d="M34 58q21 17 42 0" fill="none" stroke="#24601c" stroke-width="4" stroke-linecap="round"/>`},
+whale:{name:'Whale',one:'baby whale',many:'baby whales',cheer:'Whale done!',art:`<path d="M42 24q0-14-11-16M42 24q0-14 11-16" fill="none" stroke="#8fdcff" stroke-width="6" stroke-linecap="round"/><path d="M4 62q0-36 42-36 32 0 40 26 9-5 5-22 9 1 10 8 5-6 9-5 1 22-15 32-4 29-49 29Q4 94 4 62z" fill="#4b90e2"/><path d="M8 72q16 11 44 7 24-4 36-15-6 30-42 30Q14 94 8 72z" fill="#dcedff"/><circle cx="27" cy="56" r="5" fill="#0f2546"/><circle cx="29" cy="54" r="1.7" fill="#fff"/><path d="M12 70q9 7 18 2" fill="none" stroke="#0f2546" stroke-width="3" stroke-linecap="round"/>`},
+sub:{name:'Submarine',one:'mini sub',many:'mini subs',cheer:'Dive, dive, dive!',art:`<path d="M52 30V10h16" fill="none" stroke="#8b4513" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="101" cy="64" rx="5" ry="17" fill="#ffd23f"/><rect x="36" y="27" width="32" height="24" rx="8" fill="#e8702a"/><rect x="6" y="42" width="92" height="46" rx="23" fill="#ff8d42"/><path d="M8 72h88q-6 16-21 16H29Q14 88 8 72z" fill="#d9651f"/>${[29,52,75].map(x=>`<circle cx="${x}" cy="61" r="9.500" fill="#fff"/><circle cx="${x}" cy="61" r="6.500" fill="#63c6ee"/>`).join('')}`},
+octopus:{name:'Octopus',one:'baby octopus',many:'baby octopuses',cheer:'Tentacular!',art:`<g fill="none" stroke="#9a4cc2" stroke-width="12" stroke-linecap="round"><path d="M31 60q-18 10-11 28M43 66q-7 12-3 24M67 66q7 12 3 24M79 60q18 10 11 28M55 66v25"/></g><ellipse cx="55" cy="41" rx="34" ry="32" fill="#bd6ee0"/><ellipse cx="42" cy="22" rx="11" ry="6" fill="#d79bf0" transform="rotate(-24 42 22)"/>${eyes(43,67,42,9)}<path d="M46 58q9 7 18 0" fill="none" stroke="#4a1766" stroke-width="3.500" stroke-linecap="round"/>`}};
+const toyNow=()=>TOYS[S.toy]||TOYS.duck,toySvg=k=>`<svg viewBox="0 0 110 100" width="92" height="84">${TOYS[k].art}</svg>`;
+function setToy(){const k=TOYS[S.toy]?S.toy:'duck';$('duck').innerHTML=toySvg(k);$('duck').setAttribute('aria-label','Tap the '+TOYS[k].name.toLowerCase());drawDucks()}
 function apply(){$('b-hint').hidden=!S.hint;drawShelf();B.forEach(paint);idle()}
 
 // ---------- sound ----------
@@ -255,7 +289,13 @@ function honk(w,len,k){
     out.connect(ac.destination);o.start(t);rasp.start(t);o.stop(t+len+.02);rasp.stop(t+len+.02);
   }catch{}
 }
-const snd={join:n=>{tone(230,85,.14,0,'triangle',.5);snap(0,.45);tone(170+n*35,520+n*80,.1,.05,'sine',.38);snap(.06,.2)},soft:()=>tone(210,150,.2,0,'sine',.09),pop(n=3){tone(130,55,.13,0,'sine',.3);snap(0,.8,1500);let t=0;for(let i=0;i<Math.min(n,8);i++){blip(t,300+Math.random()*260,.26+Math.random()*.14);t+=.045+Math.random()*.05}for(let i=0;i<12;i++)snap(.06+Math.random()*.4,.03+Math.random()*.07,3500+Math.random()*4000)},end:()=>[523,659,784,1047].forEach((f,i)=>tone(f,f,.4,i*.12,'triangle',.12)),fanfare(){[[523,0],[523,.13],[523,.26],[659,.39],[784,.58],[659,.77],[784,.9]].forEach(([f,w])=>{tone(f,f,.22,w,'triangle',.15);tone(f/2,f/2,.22,w,'triangle',.08)});[523,659,784,1047,1319].forEach(f=>tone(f,f,1,1.09,'triangle',.08));for(let i=0;i<10;i++)blip(.2+i*.13,320+Math.random()*420,.1)},peep(){honk(0,.11,1.7)},quack(){honk(0,.2,1);honk(.25,.15,.93)}};
+const snd={join:n=>{tone(230,85,.14,0,'triangle',.5);snap(0,.45);tone(170+n*35,520+n*80,.1,.05,'sine',.38);snap(.06,.2)},soft:()=>tone(210,150,.2,0,'sine',.09),pop(n=3){tone(130,55,.13,0,'sine',.3);snap(0,.8,1500);let t=0;for(let i=0;i<Math.min(n,8);i++){blip(t,300+Math.random()*260,.26+Math.random()*.14);t+=.045+Math.random()*.05}for(let i=0;i<12;i++)snap(.06+Math.random()*.4,.03+Math.random()*.07,3500+Math.random()*4000)},end:()=>[523,659,784,1047].forEach((f,i)=>tone(f,f,.4,i*.12,'triangle',.12)),fanfare(){[[523,0],[523,.13],[523,.26],[659,.39],[784,.58],[659,.77],[784,.9]].forEach(([f,w])=>{tone(f,f,.22,w,'triangle',.15);tone(f/2,f/2,.22,w,'triangle',.08)});[523,659,784,1047,1319].forEach(f=>tone(f,f,1,1.09,'triangle',.08));for(let i=0;i<10;i++)blip(.2+i*.13,320+Math.random()*420,.1)},toy(k=1){const kid=k>1;({
+duck(){if(kid)honk(0,.11,1.7);else{honk(0,.2,1);honk(.25,.15,.93)}},
+boat(){[[0,.18],[.26,.55]].forEach(([w,d])=>[196,247,294].forEach(f=>tone(f*k,f*k*.98,d,w,'sawtooth',.1)))},
+frog(){honk(0,.09,.62*k);honk(.13,.17,.86*k)},
+whale(){tone(170*k,430*k,.75,0,'sine',.2);tone(430*k,220*k,.85,.65,'sine',.16);tone(340*k,860*k,.75,0,'sine',.04)},
+sub(){[.16,.07,.03].forEach((v,i)=>tone(1180*(kid?1.25:1),1150*(kid?1.25:1),.55,i*.42,'sine',v))},
+octopus(){[[190,640],[260,900],[150,520]].forEach(([a,b],i)=>tone(a*k,b*k,.1,i*.13,'sine',.26))}}[S.toy]||(()=>honk(0,.2,k)))()}};
 // Android phones vibrate; recent iPhones give a tick when a switch flips.
 const tick=el('label'),sw=el('input');sw.type='checkbox';sw.setAttribute('switch','');sw.tabIndex=-1;tick.append(sw);tick.setAttribute('aria-hidden','true');tick.style.cssText='position:fixed;left:-99px;top:0;opacity:0;pointer-events:none';document.body.append(tick);
 // From iOS 26.5 only a real tap on a switch's label ticks, so each bubble wears one. It is let through only when that tap made a join.
@@ -346,7 +386,7 @@ function meet(a,b){
   B.forEach(paint);drawShelf();say(g.name,b.words.join(', '));speak(g.name);
   G.popped=(G.popped||0)+1;
   if(flows()){
-    const me=G,n=G.popped;nextGroup(g);if(n%5===0)setTimeout(()=>G===me&&party(n+' groups popped!',true),900);
+    const me=G,n=G.popped;nextGroup(g);if(n%S.every===0)setTimeout(()=>G===me&&party(n+' groups popped!',true),900);
     setTimeout(()=>{if(G===me)drawShelf()},1500);if(!G.groups.some(x=>!x.done))return;fill();
   }else if(G.groups.every(g=>g.done)){const me=G;setTimeout(()=>{if(G===me){party('',false);$('end').hidden=false}},900)}
   else fill();
@@ -371,9 +411,9 @@ function idle(){clearTimeout(timer);if(S.auto&&G&&G.groups.some(g=>!g.done))time
 function drawShelf(){$('shelf').replaceChildren(...(G?G.groups:[]).map(g=>{const show=g.done||S.names,b=el('button',g.done?'done':show?'':'blank',show?g.name:'');b.style.setProperty('--c',g.tint);if(S.colour&&!g.done&&show)b.style.boxShadow='inset 0 -7px 0 '+g.tint;if(!show)b.setAttribute('aria-label','Hidden group');b.onclick=()=>{if(g.done)say(g.name,g.words.join(', '));if(show)speak(g.name)};return b}))}
 
 // ---------- celebration: bonus bubbles to pop, a fanfare, and a new duckling for the bath ----------
-const CHEERS=['Splashing work!','Quack-tastic!','What a bubble popper!','Bubbles everywhere!','Super splashy!'];
+const CHEERS=['Splashing work!','What a bubble popper!','Bubbles everywhere!','Super splashy!'];
 let ducks=load('ducks',0);
-function drawDucks(){document.querySelectorAll('.kid').forEach(k=>k.remove());for(let i=0;i<Math.min(ducks,6);i++){const k=$('duck').firstElementChild.cloneNode(true),b=el('button','kid');b.append(k);b.setAttribute('aria-label','Quack the duckling');b.style.left=4+i*11+'%';b.style.animationDelay=-i*.7+'s';b.onclick=()=>{snd.peep();hop(k)};$('duck').before(b)}}
+function drawDucks(){document.querySelectorAll('.kid').forEach(k=>k.remove());for(let i=0;i<Math.min(ducks,6);i++){const k=$('duck').firstElementChild.cloneNode(true),b=el('button','kid');b.append(k);b.setAttribute('aria-label','Tap the '+toyNow().one);b.style.left=4+i*11+'%';b.style.animationDelay=-i*.7+'s';b.onclick=()=>{snd.toy(1.6);hop(k)};$('duck').before(b)}}
 const hop=(e,h=0)=>{if(!calm.matches)e.animate([{transform:'none'},{transform:'scale(1.12,.84)'},{transform:`translateY(${-h}px) scale(.94,1.1) rotate(-7deg)`},{transform:'scale(1.08,.9)'},{transform:'none'}],{duration:h?620:420})};
 function bonus(n){
   if(calm.matches)return;
@@ -386,12 +426,12 @@ function bonus(n){
 }
 function party(text,playingOn){
   ducks++;keep('ducks',ducks);
-  const cheer=CHEERS[Math.random()*CHEERS.length|0],tally=ducks===1?'You have 1 duckling in the bath.':'You have '+ducks+' ducklings now.';
-  $('end').querySelector('h2').textContent=S.party==='off'?'All popped!':cheer;$('end').querySelector('p').textContent=S.party==='off'?'The bath is ready for more bubbles.':'A new duckling came to join in. '+tally;
+  const T=toyNow(),all=[T.cheer,T.cheer,...CHEERS],cheer=all[Math.random()*all.length|0],tally=ducks===1?'You have 1 '+T.one+' in the bath.':'You have '+ducks+' '+T.many+' now.';
+  $('end').querySelector('h2').textContent=S.party==='off'?'All popped!':cheer;$('end').querySelector('p').textContent=S.party==='off'?'The bath is ready for more bubbles.':'A new '+T.one+' came to join in. '+tally;
   if(S.party==='off'){drawDucks();return}
-  if(playingOn){say(text,'A new duckling! '+tally);speak(text)}else speak(cheer);
+  if(playingOn){say(text,'A new '+T.one+'! '+tally);speak(text)}else speak(cheer);
   drawDucks();const big=S.party==='big';
-  if(big){snd.fanfare();bonus(playingOn?14:34);setTimeout(()=>snd.quack(),1250)}else snd.end();
+  if(big){snd.fanfare();bonus(playingOn?14:34);setTimeout(()=>snd.toy(1),1250)}else snd.end();
   hop($('duck').firstElementChild,big?60:20);document.querySelectorAll('.kid svg').forEach((k,i)=>setTimeout(()=>hop(k,big?34:12),140*i+200));
 }
 
@@ -478,7 +518,7 @@ const topics=()=>{if(!ed)list();$('d-topics').showModal()};
 $('b-topics').onclick=$('b-pick').onclick=topics;$('b-set').onclick=()=>{drawSet();drawLock();$('d-set').showModal()};
 $('b-play').onclick=()=>{$('d-topics').close();newGame()};$('b-fresh').onclick=()=>{$('d-set').close();newGame()};$('b-again').onclick=()=>newGame();
 $('b-test').onclick=()=>{const m=$('t-msg');if(!S.sound&&!S.buzz){m.textContent='Turn on Pops and plops or Buzz above first.';return}snd.pop(4);buzz(4);m.textContent='Testing…';setTimeout(()=>{m.textContent=(!S.sound?'Sound is switched off above.':ac?.state==='running'?'Sound is playing. If you hear nothing, turn the volume up and check silent mode.':'This device is blocking the sound.')+(S.buzz&&!navigator.vibrate?' On an iPhone, tap one bubble and then its match to feel a tick. Dragging stays still.':'')},600)};
-$('b-hint').onclick=()=>{hint();idle()};$('duck').onclick=()=>{snd.quack();hop($('duck').firstElementChild)};
+$('b-hint').onclick=()=>{hint();idle()};$('duck').onclick=()=>{snd.toy(1);hop($('duck').firstElementChild)};
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 
 // ---------- start ----------
@@ -490,7 +530,7 @@ function start(d){
   size();
   if(d?.G){G=d.G;d.B.forEach(b=>make(b.words,b.x,b.y));drawShelf();if(G.groups.every(g=>g.done))$('end').hidden=false}else if(!INCLASS&&!SCHOOL||INCLASS&&playing().length===CLASS.length+(OWN?.length||0)&&playing().length)newGame(!SCHOOL);
   if(d?.ed){edit(d.ed);$('d-topics').showModal()}
-  drawDucks();apply();drawPacks();step();connect();
+  decorate();setToy();apply();drawPacks();step();connect();
 }
 hot?.snapshot?.(()=>({G,B:B.map(b=>({words:b.words,x:b.x,y:b.y})),ed}));
 hot?.ready?hot.ready(start):start(hot?.data??{});
