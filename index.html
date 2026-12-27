@@ -33,9 +33,14 @@ header h1{font-size:clamp(24px,6vw,34px);line-height:1.05;margin-right:auto}
 <button id="b-hint">Hint</button><button id="b-topics">Topics</button><button id="b-set">Settings</button></header>
 <div id="shelf" aria-label="Groups"></div>
 <style>
-#board{position:relative;flex:1;overflow:hidden;border-top:6px solid var(--panel);background:linear-gradient(var(--line) 3px,transparent 3px) 0 0/72px 72px,linear-gradient(90deg,var(--line) 3px,transparent 3px) 0 0/72px 72px,var(--wall);user-select:none;-webkit-user-select:none}
+#board{position:relative;flex:1;overflow:hidden;border-top:6px solid var(--panel);background-color:var(--wall);background-size:66px 66px;user-select:none;-webkit-user-select:none}
 #scene{position:absolute;left:0;right:0;bottom:0;width:100%;height:34%;pointer-events:none}
 #duck{position:absolute;right:9%;bottom:19%;width:92px;height:84px;padding:0;background:none;animation:bob 4s ease-in-out infinite}
+.prop{position:absolute;pointer-events:none}.prop svg{display:block;width:100%;height:auto}
+#win{right:5%;top:4%;width:clamp(96px,24%,190px)}#towel{left:5%;top:5%;width:clamp(84px,21%,160px)}
+#tap{position:absolute;left:0;bottom:22%;width:74px;height:82px;min-height:0;padding:0;background:none}#tap svg{display:block}#knob{transform-origin:28px 7.500px;transition:transform .5s}#tap.on #knob{transform:rotate(180deg)}
+#tap i{position:absolute;left:55px;top:47px;width:7px;height:9px;border-radius:50% 50% 50% 50%/70% 70% 40% 40%;background:#bfeaff;opacity:0;animation:drip 5s ease-in infinite}@keyframes drip{0%,70%{transform:scale(.2);opacity:0}80%{transform:none;opacity:1}96%{transform:translateY(34px);opacity:1}100%{transform:translateY(36px);opacity:0}}
+#tap.on i{animation-duration:.35s}
 #duck svg,.kid svg{transform-origin:50% 90%;display:block}
 .kid{position:absolute;bottom:20%;width:44px;height:44px;min-height:0;padding:2px;background:none;animation:bob 3.4s ease-in-out infinite}.kid svg{width:40px;height:36px}
 .bonus{position:absolute;top:0;border-radius:50%;cursor:pointer;touch-action:none}
@@ -57,19 +62,20 @@ header h1{font-size:clamp(24px,6vw,34px);line-height:1.05;margin-right:auto}
 .ring{position:absolute;border:5px solid rgba(255,255,255,.85);border-radius:50%;pointer-events:none;animation:ring .5s ease-out forwards}@keyframes ring{to{transform:scale(1.9);opacity:0;border-width:1px}}
 .bub.shy i{animation:shy .45s}@keyframes shy{30%{transform:translateX(-7px)}65%{transform:translateX(6px)}}
 .hit{position:absolute;inset:0;border-radius:50%;opacity:.8;background:conic-gradient(#ff9ed2,#ffe08a,#9cf0cf,#86d5ff,#bfa2ff,#ff9ed2,#a5f2e4,#8fc4ff,#e2a5ff,#ff9ed2);-webkit-mask:radial-gradient(circle closest-side,transparent 74%,#000 97%);mask:radial-gradient(circle closest-side,transparent 74%,#000 97%);animation:sheen 16s linear infinite;cursor:inherit;-webkit-tap-highlight-color:transparent}.bub.pop i{animation:pop .16s ease-out forwards}.bub.pop .hit{animation:film .24s ease-out forwards}@keyframes pop{35%{transform:scale(1.05);opacity:1}to{transform:scale(1.1);opacity:0}}@keyframes film{30%{transform:scale(1.04);opacity:1}to{transform:scale(1.22);opacity:0}}@keyframes sheen{to{transform:rotate(1turn)}}
-#board[data-decor=space]{background:radial-gradient(circle,#fff 0 1.5px,transparent 2px) 12px 20px/83px 97px,radial-gradient(circle,#ffe9a8 0 2px,transparent 2.6px) 50px 60px/131px 149px,radial-gradient(circle,#b9c2ff 0 1px,transparent 1.6px) 30px 80px/57px 61px,var(--wall)}
 .drop{position:absolute;left:0;top:0;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 35% 30%,#fff,rgba(200,235,255,.85) 60%,rgba(170,140,230,.6))}
 #say{position:absolute;left:50%;top:14px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);padding:12px 22px;border-radius:20px;background:var(--dark);color:#fff;text-align:center;pointer-events:none;opacity:0;transition:opacity .25s;z-index:900}
 #say.on{opacity:1}#say b{display:block;font-size:22px;font-weight:600;color:var(--sun)}
 #end{position:absolute;inset:0;margin:auto;width:min(340px,calc(100% - 32px));height:max-content;padding:26px;border-radius:28px;background:var(--panel);text-align:center;display:grid;gap:12px;z-index:901}
 </style>
 <main id="board">
+<div id="win" class="prop" aria-hidden="true"></div><div id="towel" class="prop" aria-hidden="true"></div>
 <svg id="scene" viewBox="0 0 800 260" preserveAspectRatio="none" aria-hidden="true">
 <path d="M0 74q50-22 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0V260H0z" fill="var(--water)"/>
 <path d="M0 104q60-16 120 0t120 0 120 0 120 0 120 0 120 0 120 0V260H0z" fill="#fff" opacity=".16"/>
 <g fill="#fff"><circle cx="20" cy="128" r="46"/><circle cx="82" cy="140" r="38"/><circle cx="140" cy="132" r="46"/><circle cx="206" cy="146" r="34"/><circle cx="268" cy="138" r="42"/><circle cx="338" cy="148" r="34"/><circle cx="402" cy="138" r="42"/><circle cx="474" cy="148" r="34"/><circle cx="540" cy="140" r="40"/><circle cx="610" cy="146" r="36"/><circle cx="680" cy="136" r="44"/><circle cx="748" cy="142" r="38"/><circle cx="796" cy="130" r="42"/></g>
 <rect y="158" width="800" height="102" fill="var(--tub)"/><rect y="158" width="800" height="20" fill="#3b0f2e" opacity=".09"/><rect y="236" width="800" height="24" fill="#3b0f2e" opacity=".08"/>
 </svg>
+<button id="tap" aria-label="Turn the tap for more bubbles"><svg viewBox="0 0 90 100" width="74" height="82"><defs><linearGradient id="cr" x1="0" x2="1"><stop offset="0" stop-color="#8d9bab"/><stop offset=".3" stop-color="#fff"/><stop offset=".62" stop-color="#b9c5d1"/><stop offset="1" stop-color="#7d8b9b"/></linearGradient></defs><rect x="8" y="84" width="38" height="12" rx="5" fill="url(#cr)"/><path d="M27 88V46q0-20 22-20t22 20v8" fill="none" stroke="#7d8b9b" stroke-width="19"/><path d="M27 88V46q0-20 22-20t22 20v8" fill="none" stroke="#c9d4de" stroke-width="15"/><path d="M23 86V46q1-23 24-24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><rect x="59" y="51" width="24" height="8" rx="4" fill="url(#cr)"/><rect x="24" y="4" width="8" height="24" rx="3" fill="url(#cr)"/><g id="knob"><rect x="6" y="2" width="44" height="11" rx="5.500" fill="url(#cr)"/><circle cx="28" cy="7.500" r="4" fill="#e5484d"/></g></svg><i></i></button>
 <button id="duck" aria-label="Quack the duck"><svg viewBox="0 0 110 100" width="92" height="84"><path d="M12 58q-8-16 2-20 12 14 30 10 4 0 6-4-12-10-6-26 8-16 26-13 20 4 20 24 0 10-7 17 12 8 10 24-3 22-42 22T12 58z" fill="#ffd23f"/><path d="M14 66q6 26 42 26 34 0 37-20-14 10-38 8-28-2-41-14z" fill="#efb11f"/><path d="M34 60q18-10 32 2-6 16-20 14-12-2-12-16z" fill="#f7c22c"/><path d="M88 26q18-2 19 5-4 9-20 7z" fill="#f2683c"/><circle cx="75" cy="24" r="5" fill="#3b0f2e"/><circle cx="77" cy="22" r="1.7" fill="#fff"/></svg></button>
 <div id="say" role="status"><b></b><span></span></div>
 <div id="end" hidden><h2>All popped!</h2><p>The bath is ready for more bubbles.</p><button class="main" id="b-again">More bubbles</button><button id="b-pick">Choose topics</button></div>
@@ -122,10 +128,10 @@ select{width:100%;min-height:46px;padding:8px 12px;font:inherit;color:inherit;bo
 <dialog id="d-pin" aria-labelledby="h-p"><form id="pin-f"><div class="top"><h2 id="h-p">Topics are locked</h2><button type="button" data-close>Close</button></div>
 <div class="f"><label for="pin" id="pin-l">PIN</label><input type="password" id="pin" inputmode="numeric" autocomplete="off" maxlength="8"></div><button class="main" id="b-pin">OK</button><p class="note" id="pin-m" role="status" style="margin-top:10px"></p></form></dialog>
 <dialog id="d-set" aria-labelledby="h-s"><div class="top"><h2 id="h-s">Settings</h2><button data-close>Close</button></div>
-<h3>How much help?</h3><div class="help" id="help"></div><h3>Bathroom</h3><div class="swatch" id="decor"></div><h3>Bath toy</h3><div class="swatch" id="toys"></div><h3>When the bubbles are popped</h3><div class="help two" id="flow"></div><h3>Celebration</h3><div class="help" id="party"></div><h3>Music</h3><div class="help" id="mus"></div><div id="togs"></div><div id="slides"></div>
+<h3>How much help?</h3><div class="help" id="help"></div><h3>Tile colour</h3><div class="swatch" id="decor"></div><h3>Bathroom light</h3><div class="help" id="light"></div><h3>Bath toy</h3><div class="swatch" id="toys"></div><h3>When the bubbles are popped</h3><div class="help two" id="flow"></div><h3>Celebration</h3><div class="help" id="party"></div><h3>Music</h3><div class="help" id="mus"></div><div id="togs"></div><div id="slides"></div>
 <div id="lockbox" class="f"><h3>Topic lock</h3><p class="note" id="lock-m"></p><button id="b-lock"></button></div>
 <button id="b-test">Test the pop and buzz</button><p class="note" id="t-msg" role="status" style="margin:8px 0 14px"></p>
-<p class="note">These are remembered on this device. Number changes start with the next bath. Version 17.</p>
+<p class="note">These are remembered on this device. Number changes start with the next bath. Version 18.</p>
 <button class="main" id="b-fresh" style="margin-top:14px">Start a new bath</button><div class="tip" id="tip" hidden><p>Bubble Bath is free to use. If it helps, you can say thanks with a small tip.</p><a href="https://buymeacoffee.com/ojmaestro" target="_blank" rel="noopener">Buy me a coffee</a></div><div class="by"><img class="l-light" src="oj-maestro-logo-light.png" alt="OJ Maestro" width="280"><img class="l-dark" src="oj-maestro-logo-dark.png" alt="OJ Maestro" width="280"></div></dialog>
 <script>
 {
@@ -215,7 +221,7 @@ async function connect(){
 const LEVELS={Lots:{names:true,colour:true,auto:true},Some:{names:true,colour:false,auto:false},Solo:{names:false,colour:false,auto:false}};
 const TOGS=[['names','Show the group names'],['colour','Matching bubbles share a colour'],['auto','Glow a pair after a little while'],['hint','Show the Hint button'],['speak','Read words out loud'],['sound','Pops and plops'],['buzz','Buzz on joins and pops, if this device can'],['drift','Bubbles drift about']];
 const SLIDES=[['every','Celebrate every so many groups',2,10,1],['groups','Groups in each bath',2,8,1],['max','Bubbles on screen at once',4,18,1],['cap','Most words in one group',2,12,1],['pitch','Sound pitch',.5,2,.1],['mvol','Music volume',1,10,1]];
-const S={...LEVELS.Some,hint:true,speak:false,sound:true,buzz:true,drift:true,groups:4,max:10,cap:7,pitch:1,music:'off',mvol:5,flow:null,party:'big',every:5,decor:'pink',toy:'duck',on:[],off:['animals','shapes','numbers','measuring','solids-liquids-and-gases','human-body','our-world','types-of-word','musical-instruments'],...load('set',{})};
+const S={...LEVELS.Some,hint:true,speak:false,sound:true,buzz:true,drift:true,groups:4,max:10,cap:7,pitch:1,music:'off',mvol:5,flow:null,party:'big',every:5,decor:'pink',light:'on',toy:'duck',on:[],off:['animals','shapes','numbers','measuring','solids-liquids-and-gases','human-body','our-world','types-of-word','musical-instruments'],...load('set',{})};
 const saveS=()=>keep('set',S);
 // Before version 8, unticked topics were listed in off and everything else counted as ticked.
 if(S.v!==8){for(const x of['animals','shapes','numbers','measuring','solids-liquids-and-gases','human-body','our-world','types-of-word','musical-instruments'])if(!S.off.includes(x)&&!S.on.includes(x))S.on.push(x);S.v=8;saveS()}
@@ -223,8 +229,9 @@ function drawSet(){
   $('help').replaceChildren(...Object.keys(LEVELS).map(n=>{const b=el('button','',n==='Solo'?'On my own':n==='Lots'?'Lots':'A bit');b.setAttribute('aria-pressed',Object.entries(LEVELS[n]).every(([k,v])=>S[k]===v));b.onclick=()=>{Object.assign(S,LEVELS[n]);saveS();drawSet();apply()};return b}));
   const picks=(id,now,list,set)=>$(id).replaceChildren(...list.map(([k,n])=>{const b=el('button','',n);b.setAttribute('aria-pressed',now===k);b.onclick=()=>{set(k);saveS();drawSet()};return b}));
   const pick2=(id,key,list)=>$(id).replaceChildren(...list.map(([k,n,face])=>{const b=el('button');b.append(face,n);b.setAttribute('aria-pressed',S[key]===k);b.onclick=()=>{S[key]=k;saveS();if(key==='toy'){setToy();wake();snd.toy(1)}else decorate();drawSet()};return b}));
-  pick2('decor','decor',Object.entries(DECOR).map(([k,d])=>{const c=d[night.matches?2:1],i=el('i');i.style.background=`linear-gradient(${c[0]} 58%,${c[4]} 58% 78%,#fff 78%)`;return[k,d[0],i]}));
+  pick2('decor','decor',Object.entries(DECOR).map(([k,d])=>{const c=d[dim()?2:1],i=el('i');i.style.background=`linear-gradient(${c[0]} 58%,${c[4]} 58% 78%,#fff 78%)`;return[k,d[0],i]}));
   pick2('toys','toy',Object.keys(TOYS).map(k=>{const t=el('span');t.innerHTML=toySvg(k);return[k,TOYS[k].name,t.firstElementChild]}));
+  picks('light',S.light,[['on','On'],['off','Off'],['auto','Match device']],v=>{S.light=v;tone(v==='off'?900:1400,v==='off'?500:1500,.03,0,'square',.08);decorate()});
   picks('flow',flows(),[[true,'Keep them coming'],[false,'Finish the bath']],v=>{S.flow=v;S.flow&&G?.groups.every(g=>g.done)&&newGame()});
   picks('party',S.party,[['big','Big'],['small','Small'],['off','Off']],v=>S.party=v);
   $('mus').replaceChildren(...[['off','Off'],['calm','Calm'],['bouncy','Bouncy']].map(([k,n])=>{const b=el('button','',n);b.setAttribute('aria-pressed',S.music===k);b.onclick=()=>{S.music=k;saveS();drawSet();wake();music()};return b}));
@@ -240,16 +247,27 @@ green:['Green',['#aee6c4','#c6f0d7','#f3fdf7','#cff2dd','#2aa9a0','#0f3527'],['#
 yellow:['Yellow',['#ffe48a','#ffeeb4','#fffbeb','#ffeeb8','#27aebf','#3f2c05'],['#54430f','#665319','#382c08','#65521b','#12707f','#fff6d8']],
 purple:['Purple',['#d3c2fa','#e1d5fd','#faf7ff','#e6dcfd','#5b8def','#2a1650'],['#3b2a66','#4a3779','#271a47','#4a3878','#2f5aa8','#f1eaff']],
 plain:['Plain',['#dfe3e6','#e9ecee','#fafbfb','#e4e8ea','#8fb3c0','#22292d'],['#343b40','#3e464b','#23292c','#414a50','#45616c','#eef2f4']],
-space:['Space',['#1a1b46','#1a1b46','#12133a','#2c2e6b','#5a3fc0','#eef0ff'],['#1a1b46','#1a1b46','#12133a','#2c2e6b','#5a3fc0','#eef0ff']]};
+space:['Space',['#232560','#15163c','#12133a','#33357a','#5a3fc0','#eef0ff'],['#1b1c4b','#101130','#0e0f2e','#2c2e6b','#4a33a3','#eef0ff']]};
 const night=matchMedia('(prefers-color-scheme:dark)');
+const dim=()=>S.light==='off'||S.light!=='on'&&night.matches;
 function decorate(){
-  const k=DECOR[S.decor]?S.decor:'pink',dark=night.matches||k==='space',c=DECOR[k][night.matches?2:1],st=document.documentElement.style;
+  const k=DECOR[S.decor]?S.decor:'pink',dark=dim()||k==='space',c=DECOR[k][dim()?2:1],st=document.documentElement.style;
   ['wall','line','panel','soft','water','ink'].forEach((n,i)=>st.setProperty('--'+n,c[i]));
   st.setProperty('--film',dark?'rgba(255,255,255,.7)':'rgba(255,255,255,.5)');st.setProperty('--box',dark?'#0b0b20':'#fff');st.colorScheme=dark?'dark':'light';st.setProperty('--tub',k==='space'?'#cfd2ea':dark?'#d9c9d8':'#fff');
   document.querySelectorAll('.l-dark').forEach(e=>e.style.display=dark?'inline':'none');document.querySelectorAll('.l-light').forEach(e=>e.style.display=dark?'none':'inline');
+  // glazed tiles: grout, a rounded face, a shine along the top and left, a soft shade below
+  const tile=`<svg xmlns="http://www.w3.org/2000/svg" width="66" height="66"><rect width="66" height="66" fill="${c[1]}"/><rect x="2" y="2" width="62" height="62" rx="6" fill="${c[0]}"/><path d="M8 5h50M5 8v50" stroke="#fff" stroke-opacity="${dark?.12:.5}" stroke-width="2.500" stroke-linecap="round" fill="none"/><path d="M9 61h49M61 9v49" stroke="#000" stroke-opacity="${dark?.18:.07}" stroke-width="2.500" stroke-linecap="round" fill="none"/></svg>`;
+  $('board').style.backgroundImage='url("data:image/svg+xml,'+encodeURIComponent(tile)+'")';
+  $('win').innerHTML=scenery(k==='space'?'space':dark?'night':'day');$('towel').innerHTML=towel(c[2],c[4]);
   $('board').dataset.decor=k;document.querySelector('meta[name=theme-color]')?.setAttribute('content',c[0]);
 }
 night.addEventListener?.('change',decorate);
+const star=(x,y,q=1.6)=>`<circle cx="${x}" cy="${y}" r="${q}" fill="#fff"/>`;
+const scenery=k=>`<svg viewBox="0 0 120 120"><circle cx="60" cy="62" r="56" fill="#000" opacity=".12"/><circle cx="60" cy="58" r="56" fill="#fff"/><circle cx="60" cy="58" r="56" fill="#8a97a5" opacity=".22"/><clipPath id="wc"><circle cx="60" cy="58" r="46"/></clipPath><g clip-path="url(#wc)">${
+k==='day'?'<rect width="120" height="120" fill="#8fd6fb"/><circle cx="84" cy="36" r="12" fill="#ffe071"/><g fill="#fff"><circle cx="38" cy="52" r="9"/><circle cx="50" cy="47" r="12"/><circle cx="62" cy="53" r="9"/><rect x="32" y="52" width="36" height="9" rx="4.500"/></g><path d="M0 92q30-22 60-6t60-8v42H0z" fill="#7fce7a"/><path d="M0 100q36-12 70 0t50-4v24H0z" fill="#5fb962"/>'
+:k==='night'?'<rect width="120" height="120" fill="#16264f"/><circle cx="80" cy="42" r="15" fill="#fff3c4"/><circle cx="73" cy="38" r="13" fill="#16264f"/>'+star(34,34)+star(50,56,1.2)+star(28,66,1.3)+star(96,72,1.2)+star(54,26,1.2)+'<path d="M0 94q30-20 60-6t60-6v40H0z" fill="#1d4a46"/>'
+:'<rect width="120" height="120" fill="#0a0a2a"/>'+star(30,40)+star(44,24,1.2)+star(90,30)+star(98,66,1.3)+star(36,84,1.5)+star(80,92,1.2)+'<circle cx="60" cy="58" r="20" fill="#ff9f6b"/><path d="M41 52q19 8 38 0M41 65q19 7 38 0" stroke="#e57f55" stroke-width="4" fill="none"/><path d="M34 68q-10 7-4 9 12 2 38-12t26-18q2-5-14 0" fill="none" stroke="#ffe0a8" stroke-width="4" stroke-linecap="round"/>'}</g><circle cx="60" cy="58" r="46" fill="none" stroke="#6d7b8a" stroke-opacity=".45" stroke-width="2"/><path d="M26 42q8-18 26-23" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="5" stroke-linecap="round"/></svg>`;
+const towel=(a,b)=>`<svg viewBox="0 0 120 120"><rect x="4" y="13" width="112" height="7" rx="3.500" fill="#93a1af"/><rect x="4" y="13" width="112" height="3" rx="1.500" fill="#fff" opacity=".8"/><circle cx="7" cy="16" r="7" fill="#b9c5d1"/><circle cx="113" cy="16" r="7" fill="#b9c5d1"/><path d="M24 13q36-5 72 0v88q-36 5-72 0z" fill="${a}"/><path d="M24 74q36 5 72 0v7q-36 5-72 0zM24 86q36 5 72 0v4q-36 5-72 0z" fill="${b}"/><path d="M80 13q5 45 1 89M44 12q-4 45 0 90" stroke="#000" stroke-opacity=".07" stroke-width="5" fill="none"/></svg>`;
 const eyes=(a,b,y,q=8)=>[a,b].map(x=>`<circle cx="${x}" cy="${y}" r="${q}" fill="#fff"/><circle cx="${x+1}" cy="${y+1}" r="${q/2}" fill="#2a1030"/>`).join('');
 const TOYS={
 duck:{name:'Duck',one:'duckling',many:'ducklings',cheer:'Quack-tastic!',art:$('duck').firstElementChild.innerHTML},
@@ -413,7 +431,7 @@ function drawShelf(){$('shelf').replaceChildren(...(G?G.groups:[]).map(g=>{const
 // ---------- celebration: bonus bubbles to pop, a fanfare, and a new duckling for the bath ----------
 const CHEERS=['Splashing work!','What a bubble popper!','Bubbles everywhere!','Super splashy!'];
 let ducks=load('ducks',0);
-function drawDucks(){document.querySelectorAll('.kid').forEach(k=>k.remove());for(let i=0;i<Math.min(ducks,6);i++){const k=$('duck').firstElementChild.cloneNode(true),b=el('button','kid');b.append(k);b.setAttribute('aria-label','Tap the '+toyNow().one);b.style.left=4+i*11+'%';b.style.animationDelay=-i*.7+'s';b.onclick=()=>{snd.toy(1.6);hop(k)};$('duck').before(b)}}
+function drawDucks(){document.querySelectorAll('.kid').forEach(k=>k.remove());for(let i=0;i<Math.min(ducks,6);i++){const k=$('duck').firstElementChild.cloneNode(true),b=el('button','kid');b.append(k);b.setAttribute('aria-label','Tap the '+toyNow().one);b.style.left=`calc(74px + ${i*8.5}%)`;b.style.animationDelay=-i*.7+'s';b.onclick=()=>{snd.toy(1.6);hop(k)};$('duck').before(b)}}
 const hop=(e,h=0)=>{if(!calm.matches)e.animate([{transform:'none'},{transform:'scale(1.12,.84)'},{transform:`translateY(${-h}px) scale(.94,1.1) rotate(-7deg)`},{transform:'scale(1.08,.9)'},{transform:'none'}],{duration:h?620:420})};
 function bonus(n){
   if(calm.matches)return;
@@ -518,7 +536,8 @@ const topics=()=>{if(!ed)list();$('d-topics').showModal()};
 $('b-topics').onclick=$('b-pick').onclick=topics;$('b-set').onclick=()=>{drawSet();drawLock();$('d-set').showModal()};
 $('b-play').onclick=()=>{$('d-topics').close();newGame()};$('b-fresh').onclick=()=>{$('d-set').close();newGame()};$('b-again').onclick=()=>newGame();
 $('b-test').onclick=()=>{const m=$('t-msg');if(!S.sound&&!S.buzz){m.textContent='Turn on Pops and plops or Buzz above first.';return}snd.pop(4);buzz(4);m.textContent='Testing…';setTimeout(()=>{m.textContent=(!S.sound?'Sound is switched off above.':ac?.state==='running'?'Sound is playing. If you hear nothing, turn the volume up and check silent mode.':'This device is blocking the sound.')+(S.buzz&&!navigator.vibrate?' On an iPhone, tap one bubble and then its match to feel a tick. Dragging stays still.':'')},600)};
-$('b-hint').onclick=()=>{hint();idle()};$('duck').onclick=()=>{snd.toy(1);hop($('duck').firstElementChild)};
+$('b-hint').onclick=()=>{hint();idle()};let tapT;$('tap').onclick=()=>{const t=$('tap');t.classList.add('on');clearTimeout(tapT);tapT=setTimeout(()=>t.classList.remove('on'),1600);for(let i=0;i<9;i++)tone(300+Math.random()*300,600+Math.random()*500,.05,i*.09,'sine',.1);snap(0,.25,900);bonus(7)};
+$('duck').onclick=()=>{snd.toy(1);hop($('duck').firstElementChild)};
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 
 // ---------- start ----------
